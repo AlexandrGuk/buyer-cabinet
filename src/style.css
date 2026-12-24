@@ -747,7 +747,7 @@ main:focus {
   margin-top: 12px;
   padding: 8px 10px 9px;
   background-color: var(--surface-muted);
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
 }
 
@@ -928,120 +928,63 @@ main:focus {
   line-height: 1.3;
 }
 
-.payment-steps {
+.payment-states {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
   margin-top: 6px;
   list-style: none;
   padding: 0;
 }
 
-.payment-step {
+.payment-state {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-}
-
-.payment-step__marker {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid var(--neutral-border);
-  border-radius: 50%;
-  background-color: var(--surface);
-  color: var(--neutral-text);
-  font-size: 10.5px;
-  font-weight: 600;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.payment-step__marker svg {
-  width: 12px;
-  height: 12px;
-}
-
-.payment-step > div {
-  min-width: 0;
-}
-
-.payment-step__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 6px;
+  color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.3;
-  color: var(--text);
+  text-align: center;
 }
 
-.payment-step__state {
-  font-size: 11px;
-  line-height: 1.35;
-  color: var(--text-muted);
+.payment-state__marker {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--border-strong);
 }
 
-.payment-step--done {
+.payment-state--inactive {
   background-color: var(--surface);
   border-color: var(--border);
+  color: var(--text-secondary);
 }
 
-.payment-step--done .payment-step__marker {
+.payment-state--unpaid {
+  background-color: var(--warm-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+.payment-state--unpaid .payment-state__marker {
+  background-color: var(--warning-text);
+}
+
+.payment-state--paid {
   background-color: var(--success-bg);
   border-color: var(--success-border);
   color: var(--success-text);
 }
 
-.payment-step--done .payment-step__state {
-  color: var(--success-text);
-}
-
-.payment-step--current {
-  background-color: var(--warm-bg);
-  border-color: var(--warning-border);
-}
-
-.payment-step--current .payment-step__marker {
-  background-color: var(--warning-bg);
-  border-color: var(--warning-border);
-  color: var(--warning-text);
-}
-
-.payment-step--current .payment-step__state {
-  color: var(--warning-text);
-  font-weight: 500;
-}
-
-.payment-step--current.payment-step--demo {
-  background-color: var(--accent-soft);
-  border-color: var(--accent-border);
-}
-
-.payment-step--current.payment-step--demo .payment-step__marker {
-  background-color: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent-ink);
-}
-
-.payment-step--current.payment-step--demo .payment-step__state {
-  color: var(--accent-ink);
-}
-
-.payment-step--future {
-  background-color: var(--surface);
-  border-color: var(--border);
-}
-
-.payment-step--future .payment-step__title {
-  color: var(--text-secondary);
+.payment-state--paid .payment-state__marker {
+  background-color: var(--success-text);
 }
 
 .payment-note {
@@ -1431,24 +1374,6 @@ main:focus {
   color: var(--neutral-text);
 }
 
-.item-row__pending-note {
-  grid-column: 2 / -1;
-  grid-row: 2;
-  align-self: start;
-  margin-top: 2px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background-color: var(--surface-subtle);
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  line-height: 1.4;
-}
-
-.item-row__pending-note strong {
-  font-weight: 600;
-  color: var(--text);
-}
-
 /* --------------------------------------------------------------------------
    Итог под таблицей
    -------------------------------------------------------------------------- */
@@ -1672,12 +1597,6 @@ main:focus {
 
   .item-row__metrics .metric--eta dd {
     font-size: 12px;
-  }
-
-  .item-row__pending-note {
-    margin-top: 5px;
-    padding: 4px 7px;
-    font-size: 11px;
   }
 }
 
@@ -1909,12 +1828,6 @@ main:focus {
 
   .item-row__metrics .metric {
     padding: 5px 7px;
-  }
-
-  .item-row__pending-note {
-    margin-top: 5px;
-    padding: 5px 7px;
-    font-size: 11px;
   }
 
   .items-recap {

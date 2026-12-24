@@ -102,11 +102,6 @@ defineProps<{
             <dd>{{ item.shippingEta ?? '—' }}</dd>
           </div>
         </dl>
-
-        <p v-if="item.status === 'pending'" class="item-row__pending-note">
-          <strong>Не входит в итог.</strong>
-          Цена, сумма и срок — после подбора.
-        </p>
       </li>
     </ol>
   </div>

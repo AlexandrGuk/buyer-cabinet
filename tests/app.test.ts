@@ -356,12 +356,25 @@ describe('App: исходное состояние заявки', () => {
     const payment = cleanText(wrapper.get('[data-testid="payment-block"]').text())
     expect(payment).toContain('Оплата')
     expect(payment).toContain('Не оплачено')
-    expect(payment).toContain('Текущий статус')
     expect(payment).toContain('Оплачено')
-    expect(payment).toContain('Ожидается')
+    expect(payment).not.toContain('Текущий статус')
+    expect(payment).not.toContain('Ожидается')
+    expect(payment).not.toContain('Пройден')
     expect(payment).toContain(PROTOTYPE_PAYMENT_NOTE)
     expect(payment).not.toContain('Отдельный от обработки процесс')
     expect(payment).not.toContain('Статус оплаты не меняет этап')
+
+    // В блоке оплаты просто два состояния: активное выделено, подписи-этапы не выводятся.
+    const paymentStates = wrapper.findAll('.payment-state')
+    expect(paymentStates).toHaveLength(2)
+    expect(paymentStates.map((state) => cleanText(state.text()))).toEqual([
+      'Не оплачено',
+      'Оплачено',
+    ])
+    expect(paymentStates[0].classes()).toContain('payment-state--unpaid')
+    expect(paymentStates[1].classes()).toContain('payment-state--inactive')
+    expect(paymentStates[0].attributes('aria-current')).toBe('true')
+    expect(paymentStates[1].attributes('aria-current')).toBeUndefined()
   })
 
   it('выводит все 10 позиций строго по порядку с полными данными', () => {
@@ -420,8 +433,9 @@ describe('App: исходное состояние заявки', () => {
     expect(pendingText).toContain('Тройник DN160/110 45°')
     expect(pendingText).toContain('Ожидает подбора')
     expect(pendingText).toContain('4 шт.')
-    expect(pendingText).toContain('Не входит в итог.')
-    expect(pendingText).toContain('Цена, сумма и срок — после подбора.')
+    expect(pendingText).not.toContain('Не входит в итог.')
+    expect(pendingText).not.toContain('Цена, сумма и срок')
+    expect(pending.find('.item-row__pending-note').exists()).toBe(false)
     expect(pendingText).not.toContain('₽')
     expect(pendingText).not.toContain('0,00')
     expect(pendingText.toLowerCase()).not.toContain('бесплат')
@@ -508,9 +522,16 @@ describe('App: переключение демо-состояний', () => {
 
     const paymentBlock = cleanText(wrapper.get('[data-testid="payment-block"]').text())
     expect(paymentBlock).toContain('Оплачено')
-    expect(paymentBlock).toContain('Текущий статус')
+    expect(paymentBlock).not.toContain('Текущий статус')
+    expect(paymentBlock).not.toContain('Ожидается')
+    expect(paymentBlock).not.toContain('Пройден')
     expect(paymentBlock.toLowerCase()).not.toContain('демо')
     expect(cleanText(wrapper.get('[data-testid="payment-note"]').text())).toBe(DEMO_PAYMENT_NOTE)
+    const paidStates = wrapper.findAll('.payment-state')
+    expect(paidStates[0].classes()).toContain('payment-state--inactive')
+    expect(paidStates[1].classes()).toContain('payment-state--paid')
+    expect(paidStates[1].attributes('aria-current')).toBe('true')
+    expect(paidStates[0].attributes('aria-current')).toBeUndefined()
 
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
     expect(wrapper.get('.timeline-card').element.outerHTML).toBe(timelineBefore)
