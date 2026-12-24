@@ -177,7 +177,7 @@ describe('статусная модель и подписи', () => {
     expect(DEMO_PAYMENT_STATUS_NOTE).toBe('Оплата не проводилась.')
     expect(DEMO_PAYMENT_NOTE).toBe('Оплата не проводилась. Статус изменён только в интерфейсе.')
     expect(DEMO_INVOICE_NOTE).toBe(
-      'Демо: оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».',
+      'Оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».',
     )
     expect(PROTOTYPE_INVOICE_NOTE).toBe('Учебный счёт.')
     // Короткая учебная заметка не дублирует дисклеймер об оплате — он остаётся в баннере и блоках оплаты.
@@ -265,11 +265,11 @@ describe('демо-этапы обработки', () => {
     const offerContent = getDemoProcessingContent('offer', offerSummary)
     expect(offerContent.actionText).toBe('Предложение готово — скачайте счёт PDF.')
     expect(offerContent.totalValue).toBe(`136${NBSP}786${NBSP}₽`)
-    expect(offerContent.totalNote).toBe('Включает демо-данные позиции 10.')
+    expect(offerContent.totalNote).toBe('Включает учебные данные позиции 10.')
     expect(getDemoProcessingContent('completed', offerSummary).actionText).toBe(
       'Заявка завершена. Действий не требуется.',
     )
-    expect(DEMO_ITEM_NOTE).toBe('Позиция 10 и итог — демо-данные.')
+    expect(DEMO_ITEM_NOTE).toBe('Позиция 10 и итог — учебные данные.')
   })
 })
 

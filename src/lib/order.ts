@@ -107,7 +107,7 @@ export const DEMO_ITEM_10 = {
   shippingEta: '2-3 рабочих дня после оплаты',
 } as const
 
-export const DEMO_ITEM_NOTE = 'Позиция 10 и итог — демо-данные.'
+export const DEMO_ITEM_NOTE = 'Позиция 10 и итог — учебные данные.'
 
 export const PROTOTYPE_PAYMENT_NOTE = 'Оплата в прототипе не проводится.'
 
@@ -122,7 +122,7 @@ export const PROTOTYPE_INVOICE_NOTE = 'Учебный счёт.'
 
 /** Заметка у кнопки скачивания в верхнем блоке (paid). */
 export const DEMO_INVOICE_NOTE =
-  'Демо: оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».'
+  'Оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».'
 
 function groupThousands(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
@@ -327,10 +327,10 @@ export function getDemoProcessingContent(
       : 'заявка завершена; счёт PDF доступен для скачивания, статус оплаты отмечается отдельно.',
     totalLabel: `Итог по ${processedId} подобранным позициям`,
     totalValue: summary.totalFormatted,
-    totalNote: 'Включает демо-данные позиции 10.',
-    itemsRecapNote: 'Все 10 позиций подобраны; позиция 10 и итог — демо-данные.',
+    totalNote: 'Включает учебные данные позиции 10.',
+    itemsRecapNote: 'Все 10 позиций подобраны; позиция 10 и итог — учебные данные.',
     invoiceActionText: `Счёт на ${processedId} позиций. Все позиции подобраны.`,
-    invoiceCardNote: `Счёт на ${processedId} позиций сформирован. Позиция 10 и итог — демо-данные.`,
+    invoiceCardNote: `Счёт на ${processedId} позиций сформирован. Позиция 10 и итог — учебные данные.`,
     invoiceDate: DEMO_DATES.invoice,
     invoiceAmount: summary.totalFormatted,
     invoiceComposition: `${processedId} позиций из ${totalCount}`,

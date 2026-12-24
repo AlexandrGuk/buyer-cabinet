@@ -78,32 +78,41 @@ describe('App: исходное состояние заявки', () => {
     expect(wrapper.findAll('.order-hero .timeline-card')).toHaveLength(1)
     expect(wrapper.findAll('.order-hero [data-testid="payment-block"]')).toHaveLength(1)
 
-    // Шапка: H1 слева, DemoPanel справа; в карточке заявки демо-блока и его кнопок нет.
+    // Шапка: только H1; панель состояний — в оранжевой плашке с тегом «Демо»;
+    // в карточке заявки демо-блока и его кнопок нет.
     const header = wrapper.get('.site-header')
     expect(Array.from(header.get('.site-header__inner').element.children).map((el) => el.className)).toEqual([
       'site-title',
-      'demo-panel',
     ])
-    expect(header.findAll('.demo-toggle__btn')).toHaveLength(6)
+    const banner = wrapper.get('.demo-banner')
+    expect(cleanText(banner.get('.demo-banner__badge').text())).toBe('Демо')
+    expect(cleanText(banner.get('.demo-banner__line p').text())).toBe(
+      'Учебные данные. Не для реальной оплаты.',
+    )
+    expect(header.findAll('.demo-toggle__btn')).toHaveLength(0)
+    expect(banner.findAll('.demo-toggle__btn')).toHaveLength(6)
     expect(processingButtons(wrapper)).toHaveLength(4)
     expect(paymentButtons(wrapper)).toHaveLength(2)
-    expect(header.get('[role="group"][aria-labelledby="demo-processing-label"]').findAll('button')).toHaveLength(4)
-    expect(header.get('[role="group"][aria-labelledby="demo-payment-label"]').findAll('button')).toHaveLength(2)
+    expect(banner.get('[role="group"][aria-labelledby="demo-processing-label"]').findAll('button')).toHaveLength(4)
+    expect(banner.get('[role="group"][aria-labelledby="demo-payment-label"]').findAll('button')).toHaveLength(2)
     expect(wrapper.findAll('.order-hero .demo-panel')).toHaveLength(0)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
     expect(wrapper.findAll('.order-hero [data-demo-processing], .order-hero [data-demo-payment]')).toHaveLength(0)
 
-    const demoPanel = header.get('.demo-panel')
+    const demoPanel = banner.get('.demo-panel')
     expect(demoPanel.element.tagName).toBe('DIV')
     expect(demoPanel.attributes('role')).toBe('group')
     expect(demoPanel.attributes('aria-labelledby')).toBe('demo-panel-title')
-    const demoTitle = header.get('#demo-panel-title')
+    const demoTitle = banner.get('#demo-panel-title')
     expect(demoTitle.element.tagName).toBe('P')
     expect(demoTitle.classes()).toContain('demo-panel__title')
     expect(cleanText(demoTitle.text())).toBe('Демо-состояния')
-    expect(cleanText(header.get('.demo-panel__text').text())).toBe(
+    expect(cleanText(banner.get('.demo-panel__text').text())).toBe(
       'Обработка и оплата переключаются независимо.',
     )
+    // Вне оранжевой плашки слово «демо» не выводится.
+    expect(cleanText(header.text()).toLowerCase()).not.toContain('демо')
+    expect(cleanText(wrapper.get('main').text()).toLowerCase()).not.toContain('демо')
 
     // Порядок фокуса в DOM: skip-link → 4 этапа обработки → 2 статуса оплаты → CTA в hero.
     expect(wrapper.findAll('a[href], button').map((el) => cleanText(el.text()))).toEqual([
@@ -213,7 +222,8 @@ describe('App: исходное состояние заявки', () => {
       'false',
     ])
     expect(payment.map((button) => button.attributes('aria-pressed'))).toEqual(['true', 'false'])
-    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(6)
+    expect(wrapper.findAll('.demo-banner .demo-toggle__btn')).toHaveLength(6)
+    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(0)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain('Демо-состояния')
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain(
@@ -257,14 +267,14 @@ describe('App: исходное состояние заявки', () => {
     expect(PROTOTYPE_INVOICE_NOTE).toBe('Учебный счёт.')
   })
 
-  it('показывает карточку счёта с поставщиком, демо-датой и учебными пометками', () => {
+  it('показывает карточку счёта с поставщиком, датой и учебными пометками', () => {
     const wrapper = mountApp()
     const text = cleanText(wrapper.text())
     const invoiceFields = definitionPairs(wrapper, '.invoice-meta .invoice-meta__item')
 
     expect(invoiceFields).toEqual([
       { term: 'Поставщик', value: 'ООО Учебный поставщик (вымышленная организация)' },
-      { term: 'Дата счёта', value: '19.12.2026 (демо)' },
+      { term: 'Дата счёта', value: '19.12.2026' },
       { term: 'Сумма счёта', value: '131 786 ₽' },
       { term: 'Состав счёта', value: '9 позиций из 10' },
     ])
@@ -321,11 +331,13 @@ describe('App: исходное состояние заявки', () => {
     ])
 
     expect(cleanText(stages[0].text())).toContain('Пройден')
-    expect(cleanText(stages[0].text())).toContain('18.12.2026 (демо)')
+    expect(cleanText(stages[0].text())).toContain('18.12.2026')
+    expect(cleanText(stages[0].text())).not.toContain('демо')
     expect(cleanText(stages[1].text())).toContain('Текущий этап')
     expect(cleanText(stages[1].text())).toContain('9 из 10 позиций.')
     expect(cleanText(stages[1].text())).not.toContain('Подобрано 9 из 10')
-    expect(cleanText(stages[1].text())).toContain('19.12.2026 (демо)')
+    expect(cleanText(stages[1].text())).toContain('19.12.2026')
+    expect(cleanText(stages[1].text())).not.toContain('демо')
     expect(stages[1].attributes('aria-current')).toBe('step')
 
     for (const future of stages.slice(2)) {
@@ -469,21 +481,23 @@ describe('App: переключение демо-состояний', () => {
       'Показано состояние: Подбор товаров · 9/10 · Оплачено',
     )
 
-    // Демо-панель остаётся в шапке: H1, подписи и число кнопок не меняются.
+    // Демо-панель остаётся в оранжевой плашке: H1, подписи и число кнопок не меняются.
     expect(cleanText(wrapper.get('.site-header .site-title').text())).toBe('Кабинет покупателя')
+    expect(cleanText(wrapper.get('.demo-banner__badge').text())).toBe('Демо')
     expect(cleanText(wrapper.get('.demo-panel__title').text())).toBe('Демо-состояния')
     expect(cleanText(wrapper.get('.demo-panel__text').text())).toBe(
       'Обработка и оплата переключаются независимо.',
     )
-    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(6)
+    expect(wrapper.findAll('.demo-banner .demo-toggle__btn')).toHaveLength(6)
+    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(0)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
 
     const paymentStatus = cleanText(wrapper.get('[data-testid="payment-status"]').text())
     expect(paymentStatus).toContain('Оплачено')
-    expect(paymentStatus).toContain('демо')
     expect(paymentStatus).toContain(DEMO_PAYMENT_STATUS_NOTE)
     expect(paymentStatus).not.toContain(DEMO_PAYMENT_NOTE)
     expect(paymentStatus).not.toContain('Не оплачено')
+    expect(paymentStatus.toLowerCase()).not.toContain('демо')
 
     // Единственная кнопка (в hero) меняет заметку на демо-пояснение; карточка счёта не меняется.
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
@@ -494,9 +508,8 @@ describe('App: переключение демо-состояний', () => {
 
     const paymentBlock = cleanText(wrapper.get('[data-testid="payment-block"]').text())
     expect(paymentBlock).toContain('Оплачено')
-    expect(paymentBlock).toContain('демо')
     expect(paymentBlock).toContain('Текущий статус')
-    expect(paymentBlock).not.toContain('Текущий статус · демо')
+    expect(paymentBlock.toLowerCase()).not.toContain('демо')
     expect(cleanText(wrapper.get('[data-testid="payment-note"]').text())).toBe(DEMO_PAYMENT_NOTE)
 
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
@@ -603,17 +616,18 @@ describe('App: переключение этапов обработки', () => 
     expect(wrapper.findAll('a[download]')).toHaveLength(1)
     const offerRow10 = cleanText(wrapper.get('[data-item-id="10"]').text())
     expect(offerRow10).toContain('Подобран')
-    expect(offerRow10).toContain('демо')
+    expect(offerRow10).not.toContain('демо')
     expect(offerRow10).toContain('DEMO-010')
     expect(offerRow10).toContain('1 250,00 ₽')
     expect(offerRow10).toContain('5 000,00 ₽')
     expect(cleanText(wrapper.get('.invoice-card').text())).toContain('10 позиций из 10')
     expect(cleanText(wrapper.get('.invoice-card').text())).toContain(
-      'Позиция 10 и итог — демо-данные.',
+      'Позиция 10 и итог — учебные данные.',
     )
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toContain(
-      'Позиция 10 и итог — демо-данные.',
+      'Позиция 10 и итог — учебные данные.',
     )
+    expect(cleanText(wrapper.get('main').text()).toLowerCase()).not.toContain('демо')
     const offerStages = wrapper.findAll('.timeline__item')
     expect(offerStages[0].classes()).toContain('timeline__item--done')
     expect(offerStages[1].classes()).toContain('timeline__item--done')

@@ -53,10 +53,7 @@ const isPaid = computed(() => props.status === 'paid')
       >
         <span class="payment-step__marker" aria-hidden="true">2</span>
         <div>
-          <p class="payment-step__title">
-            Оплачено
-            <span v-if="isPaid" class="tag tag--demo">демо</span>
-          </p>
+          <p class="payment-step__title">Оплачено</p>
           <p class="payment-step__state">
             {{ isPaid ? 'Текущий статус' : 'Ожидается' }}
           </p>

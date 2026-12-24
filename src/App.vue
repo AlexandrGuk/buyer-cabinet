@@ -60,19 +60,21 @@ const paymentStatusNote = computed(() =>
 
   <div class="demo-banner" role="note" aria-label="Учебный режим">
     <div class="container demo-banner__inner">
-      <span class="demo-banner__badge">Демо</span>
-      <p><strong>Учебные данные.</strong> Не для реальной оплаты.</p>
+      <div class="demo-banner__line">
+        <span class="demo-banner__badge">Демо</span>
+        <p><strong>Учебные данные.</strong> Не для реальной оплаты.</p>
+      </div>
+
+      <DemoPanel
+        v-model:processing="demoProcessing"
+        v-model:payment="demoPaymentStatus"
+      />
     </div>
   </div>
 
   <header class="site-header">
     <div class="container site-header__inner">
       <h1 class="site-title">Кабинет покупателя</h1>
-
-      <DemoPanel
-        v-model:processing="demoProcessing"
-        v-model:payment="demoPaymentStatus"
-      />
     </div>
   </header>
 
@@ -101,7 +103,6 @@ const paymentStatusNote = computed(() =>
                 aria-hidden="true"
               ></span>
               {{ paymentLabel }}
-              <span v-if="isDemoPaid" class="tag tag--demo">демо</span>
             </p>
             <p class="status-card__detail">
               {{ paymentStatusNote }}
@@ -182,9 +183,7 @@ const paymentStatusNote = computed(() =>
             </div>
             <div class="invoice-meta__item">
               <dt>Дата счёта</dt>
-              <dd v-if="content.invoiceDate">
-                {{ content.invoiceDate }} <span class="date-demo">(демо)</span>
-              </dd>
+              <dd v-if="content.invoiceDate">{{ content.invoiceDate }}</dd>
               <dd v-else>—</dd>
             </div>
             <div class="invoice-meta__item">

@@ -45,9 +45,7 @@ defineProps<{
         <div class="timeline__body">
           <h4 class="timeline__title">{{ stage.title }}</h4>
           <p v-if="stage.detail" class="timeline__detail">{{ stage.detail }}</p>
-          <p v-if="stage.date" class="timeline__date">
-            {{ stage.date }} <span class="date-demo">(демо)</span>
-          </p>
+          <p v-if="stage.date" class="timeline__date">{{ stage.date }}</p>
         </div>
       </li>
     </ol>
