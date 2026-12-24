@@ -7,35 +7,49 @@ import PayerDetails from './components/PayerDetails.vue'
 import PaymentBlock from './components/PaymentBlock.vue'
 import ProcessingTimeline from './components/ProcessingTimeline.vue'
 import {
-  DEMO_DATES,
   DEMO_INVOICE_NOTE,
+  DEMO_ITEM_NOTE,
   DEMO_PAYMENT_STATUS_NOTE,
   INVOICE_SUPPLIER,
   PAYMENT_LABELS,
+  PROCESSING_LABELS,
   PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
+  getDemoItems,
+  getDemoProcessingContent,
   getProcessingStages,
   orderData,
   resolveInvoiceHref,
   summarizeOrder,
   type DemoPaymentStatus,
+  type DemoProcessingState,
 } from './lib/order'
 
-const summary = computed(() => summarizeOrder(orderData.items))
-const stages = computed(() => getProcessingStages(summary.value))
-const pendingItem = computed(() => summary.value.pendingItems[0] ?? null)
-const pendingId = computed(() => pendingItem.value?.id ?? 10)
-
+const demoProcessing = ref<DemoProcessingState>('matching')
 const demoPaymentStatus = ref<DemoPaymentStatus>(orderData.paymentStatus)
+
+const items = computed(() => getDemoItems(demoProcessing.value))
+const summary = computed(() => summarizeOrder(items.value))
+const stages = computed(() => getProcessingStages(summary.value, demoProcessing.value))
+const content = computed(() => getDemoProcessingContent(demoProcessing.value, summary.value))
+
 const isDemoPaid = computed(() => demoPaymentStatus.value === 'paid')
+const isDemoTen = computed(
+  () => demoProcessing.value === 'offer' || demoProcessing.value === 'completed',
+)
 const paymentLabel = computed(() => PAYMENT_LABELS[demoPaymentStatus.value])
 
 const invoiceHref = computed(() =>
   resolveInvoiceHref(import.meta.env.BASE_URL, orderData.invoice.filename),
 )
-const invoiceActionNote = computed(() =>
-  isDemoPaid.value ? DEMO_INVOICE_NOTE : PROTOTYPE_INVOICE_NOTE,
-)
+const invoiceActionNote = computed(() => {
+  if (!isDemoTen.value) {
+    return isDemoPaid.value ? DEMO_INVOICE_NOTE : PROTOTYPE_INVOICE_NOTE
+  }
+  return isDemoPaid.value
+    ? `${DEMO_INVOICE_NOTE} ${DEMO_ITEM_NOTE}`
+    : `Учебный счёт. ${DEMO_ITEM_NOTE}`
+})
 const paymentStatusNote = computed(() =>
   isDemoPaid.value ? DEMO_PAYMENT_STATUS_NOTE : PROTOTYPE_PAYMENT_NOTE,
 )
@@ -56,9 +70,8 @@ const paymentStatusNote = computed(() =>
       <h1 class="site-title">Кабинет покупателя</h1>
 
       <DemoPanel
-        v-model="demoPaymentStatus"
-        :processed-count="summary.processedCount"
-        :total-count="summary.totalCount"
+        v-model:processing="demoProcessing"
+        v-model:payment="demoPaymentStatus"
       />
     </div>
   </header>
@@ -71,14 +84,12 @@ const paymentStatusNote = computed(() =>
         <div class="status-grid">
           <div class="status-card">
             <p class="status-card__label">Обработка заявки</p>
-            <p class="status-card__value">
+            <p class="status-card__value" data-testid="processing-status">
               <span class="status-dot status-dot--progress" aria-hidden="true"></span>
-              Подбор товаров
+              {{ PROCESSING_LABELS[demoProcessing] }}
             </p>
-            <p class="status-card__detail">
-              {{ summary.processedCount }} из {{ summary.totalCount }} позиций.
-            </p>
-            <p class="status-card__action">Действий от вас пока не требуется.</p>
+            <p class="status-card__detail">{{ content.statusDetail }}</p>
+            <p class="status-card__action">{{ content.actionText }}</p>
           </div>
 
           <div class="status-card" data-testid="payment-status">
@@ -98,36 +109,37 @@ const paymentStatusNote = computed(() =>
           </div>
         </div>
 
-        <ProcessingTimeline :stages="stages" :pending-id="pendingId" />
+        <ProcessingTimeline :stages="stages" :next-note="content.nextNote" />
 
         <div class="total-block">
-          <p class="total-block__label">
-            Итог по {{ summary.processedCount }} подобранным позициям
-          </p>
-          <p class="total-block__value" data-testid="order-total">{{ summary.totalFormatted }}</p>
-          <p class="total-block__note">
-            После обработки позиции {{ pendingId }} итог может измениться.
-          </p>
+          <p class="total-block__label">{{ content.totalLabel }}</p>
+          <p class="total-block__value" data-testid="order-total">{{ content.totalValue }}</p>
+          <p class="total-block__note">{{ content.totalNote }}</p>
         </div>
       </div>
 
       <div class="order-hero__side">
         <aside class="order-hero__action" aria-labelledby="action-title">
           <h3 id="action-title" class="action-title">Счёт {{ orderData.invoice.number }}</h3>
-          <p class="action-text">
-            Счёт на {{ summary.processedCount }} позиций. Позицию {{ pendingId }} добавим позже.
-          </p>
+          <p class="action-text">{{ content.invoiceActionText }}</p>
 
-          <DownloadInvoiceLink :href="invoiceHref" :filename="orderData.invoice.filename" />
+          <DownloadInvoiceLink
+            v-if="content.canDownloadInvoice"
+            :href="invoiceHref"
+            :filename="orderData.invoice.filename"
+          />
 
           <p
+            v-if="content.canDownloadInvoice"
             class="action-note"
-            :class="{ 'action-note--demo': isDemoPaid }"
+            :class="{ 'action-note--demo': isDemoPaid || isDemoTen }"
             data-testid="invoice-action-note"
           >
             {{ invoiceActionNote }}
           </p>
-          <p class="action-meta">{{ orderData.invoice.filename }}</p>
+          <p v-if="content.canDownloadInvoice" class="action-meta">
+            {{ orderData.invoice.filename }}
+          </p>
         </aside>
 
         <PaymentBlock :status="demoPaymentStatus" />
@@ -142,18 +154,14 @@ const paymentStatusNote = computed(() =>
         </p>
       </div>
 
-      <OrderItems :items="orderData.items" />
+      <OrderItems :items="items" />
 
       <div class="items-recap" data-testid="items-total">
         <div>
-          <p class="items-recap__label">
-            Итог по {{ summary.processedCount }} подобранным позициям
-          </p>
-          <p class="items-recap__note">
-            Позиция {{ pendingId }} не входит в итог. После её обработки итог может измениться.
-          </p>
+          <p class="items-recap__label">{{ content.totalLabel }}</p>
+          <p class="items-recap__note">{{ content.itemsRecapNote }}</p>
         </div>
-        <p class="items-recap__value">{{ summary.totalFormatted }}</p>
+        <p class="items-recap__value">{{ content.totalValue }}</p>
       </div>
     </section>
 
@@ -174,22 +182,22 @@ const paymentStatusNote = computed(() =>
             </div>
             <div class="invoice-meta__item">
               <dt>Дата счёта</dt>
-              <dd>{{ DEMO_DATES.invoice }} <span class="date-demo">(демо)</span></dd>
+              <dd v-if="content.invoiceDate">
+                {{ content.invoiceDate }} <span class="date-demo">(демо)</span>
+              </dd>
+              <dd v-else>—</dd>
             </div>
             <div class="invoice-meta__item">
               <dt>Сумма счёта</dt>
-              <dd>{{ summary.totalFormatted }}</dd>
+              <dd>{{ content.invoiceAmount }}</dd>
             </div>
             <div class="invoice-meta__item">
               <dt>Состав счёта</dt>
-              <dd>{{ summary.processedCount }} позиций из {{ summary.totalCount }}</dd>
+              <dd>{{ content.invoiceComposition }}</dd>
             </div>
           </dl>
 
-          <p class="invoice-card__note">
-            Счёт на {{ summary.processedCount }} позиций уже действителен. Позицию
-            {{ pendingId }} добавим после подбора.
-          </p>
+          <p class="invoice-card__note">{{ content.invoiceCardNote }}</p>
         </div>
       </div>
     </section>

@@ -3,7 +3,7 @@ import type { ProcessingStage } from '../lib/order'
 
 defineProps<{
   stages: ProcessingStage[]
-  pendingId: number
+  nextNote: string
 }>()
 </script>
 
@@ -53,8 +53,7 @@ defineProps<{
     </ol>
 
     <p class="timeline-card__next">
-      <strong>Что дальше:</strong> после подбора позиции {{ pendingId }} появится итоговое
-      предложение и счёт по всем позициям.
+      <strong>Что дальше:</strong> {{ nextNote }}
     </p>
   </div>
 </template>

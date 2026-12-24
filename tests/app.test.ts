@@ -22,8 +22,12 @@ function mountApp() {
   return wrapper
 }
 
-function demoButtons(wrapper: VueWrapper) {
-  return wrapper.findAll('[role="group"][aria-label="Демо-состояния"] button')
+function processingButtons(wrapper: VueWrapper) {
+  return wrapper.findAll('[data-demo-processing]')
+}
+
+function paymentButtons(wrapper: VueWrapper) {
+  return wrapper.findAll('[data-demo-payment]')
 }
 
 function definitionPairs(container: VueWrapper, selector: string) {
@@ -80,11 +84,14 @@ describe('App: исходное состояние заявки', () => {
       'site-title',
       'demo-panel',
     ])
-    expect(header.findAll('.demo-toggle__btn')).toHaveLength(2)
-    expect(header.findAll('[role="group"][aria-label="Демо-состояния"] button')).toHaveLength(2)
+    expect(header.findAll('.demo-toggle__btn')).toHaveLength(6)
+    expect(processingButtons(wrapper)).toHaveLength(4)
+    expect(paymentButtons(wrapper)).toHaveLength(2)
+    expect(header.get('[role="group"][aria-labelledby="demo-processing-label"]').findAll('button')).toHaveLength(4)
+    expect(header.get('[role="group"][aria-labelledby="demo-payment-label"]').findAll('button')).toHaveLength(2)
     expect(wrapper.findAll('.order-hero .demo-panel')).toHaveLength(0)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
-    expect(wrapper.findAll('.order-hero [data-demo-state]')).toHaveLength(0)
+    expect(wrapper.findAll('.order-hero [data-demo-processing], .order-hero [data-demo-payment]')).toHaveLength(0)
 
     const demoPanel = header.get('.demo-panel')
     expect(demoPanel.element.tagName).toBe('DIV')
@@ -95,14 +102,18 @@ describe('App: исходное состояние заявки', () => {
     expect(demoTitle.classes()).toContain('demo-panel__title')
     expect(cleanText(demoTitle.text())).toBe('Демо-состояния')
     expect(cleanText(header.get('.demo-panel__text').text())).toBe(
-      'Только статус оплаты — остальные данные не меняются.',
+      'Обработка и оплата переключаются независимо.',
     )
 
-    // Порядок фокуса в DOM: skip-link → кнопки демо в шапке → CTA в hero.
+    // Порядок фокуса в DOM: skip-link → 4 этапа обработки → 2 статуса оплаты → CTA в hero.
     expect(wrapper.findAll('a[href], button').map((el) => cleanText(el.text()))).toEqual([
       'Перейти к содержимому',
-      'Подбор 9/10 · Не оплачено',
-      'Подбор 9/10 · Оплачено',
+      'Заявка получена · 0/10',
+      'Подбор товаров · 9/10',
+      'Предложение готово · 10/10',
+      'Завершено · 10/10',
+      'Не оплачено',
+      'Оплачено',
       'Скачать счёт PDF',
     ])
 
@@ -178,27 +189,38 @@ describe('App: исходное состояние заявки', () => {
 
     const text = wrapper.text()
     expect(text).not.toMatch(/\b(matched|pending|unpaid)\b/)
-    expect(text).not.toContain('10/10')
     expect(text).not.toContain('10 из 10')
   })
 
-  it('содержит ровно два демо-состояния с aria-pressed и без 10/10', () => {
+  it('содержит переключатели четырёх этапов обработки и двух статусов оплаты', () => {
     const wrapper = mountApp()
-    const buttons = demoButtons(wrapper)
+    const processing = processingButtons(wrapper)
+    const payment = paymentButtons(wrapper)
 
-    expect(buttons).toHaveLength(2)
-    expect(cleanText(buttons[0].text())).toBe('Подбор 9/10 · Не оплачено')
-    expect(cleanText(buttons[1].text())).toBe('Подбор 9/10 · Оплачено')
-    expect(buttons[0].attributes('aria-pressed')).toBe('true')
-    expect(buttons[1].attributes('aria-pressed')).toBe('false')
-    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(2)
+    expect(processing).toHaveLength(4)
+    expect(payment).toHaveLength(2)
+    expect(processing.map((button) => cleanText(button.text()))).toEqual([
+      'Заявка получена · 0/10',
+      'Подбор товаров · 9/10',
+      'Предложение готово · 10/10',
+      'Завершено · 10/10',
+    ])
+    expect(payment.map((button) => cleanText(button.text()))).toEqual(['Не оплачено', 'Оплачено'])
+    expect(processing.map((button) => button.attributes('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false',
+    ])
+    expect(payment.map((button) => button.attributes('aria-pressed'))).toEqual(['true', 'false'])
+    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(6)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain('Демо-состояния')
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain(
-      'Только статус оплаты — остальные данные не меняются.',
+      'Обработка и оплата переключаются независимо.',
     )
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain(
-      'Показано состояние: Подбор 9/10 · Не оплачено',
+      'Показано состояние: Подбор товаров · 9/10 · Не оплачено',
     )
     // Строка «Показано состояние» скрыта визуально, но остаётся live-регионом для скринридеров.
     const current = wrapper.get('.demo-panel__current')
@@ -226,7 +248,7 @@ describe('App: исходное состояние заявки', () => {
     expect(wrapper.find('[data-testid="invoice-card-note"]').exists()).toBe(false)
     expect(wrapper.findAll('.invoice-card a')).toHaveLength(0)
     expect(wrapper.findAll('.invoice-card button')).toHaveLength(0)
-    expect(wrapper.findAll('button')).toHaveLength(2)
+    expect(wrapper.findAll('button')).toHaveLength(6)
 
     // B4: короткая заметка у кнопки в unpaid-состоянии.
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
@@ -438,22 +460,22 @@ describe('App: переключение демо-состояний', () => {
     expect(processingBefore).toContain('9 из 10 позиций.')
     expect(totalBefore).toBe(`131${NBSP}786${NBSP}₽`)
 
-    await demoButtons(wrapper)[1].trigger('click')
+    await paymentButtons(wrapper)[1].trigger('click')
 
-    const [unpaidButton, paidButton] = demoButtons(wrapper)
+    const [unpaidButton, paidButton] = paymentButtons(wrapper)
     expect(unpaidButton.attributes('aria-pressed')).toBe('false')
     expect(paidButton.attributes('aria-pressed')).toBe('true')
     expect(cleanText(wrapper.get('.demo-panel').text())).toContain(
-      'Показано состояние: Подбор 9/10 · Оплачено',
+      'Показано состояние: Подбор товаров · 9/10 · Оплачено',
     )
 
     // Демо-панель остаётся в шапке: H1, подписи и число кнопок не меняются.
     expect(cleanText(wrapper.get('.site-header .site-title').text())).toBe('Кабинет покупателя')
     expect(cleanText(wrapper.get('.demo-panel__title').text())).toBe('Демо-состояния')
     expect(cleanText(wrapper.get('.demo-panel__text').text())).toBe(
-      'Только статус оплаты — остальные данные не меняются.',
+      'Обработка и оплата переключаются независимо.',
     )
-    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(2)
+    expect(wrapper.findAll('.site-header .demo-toggle__btn')).toHaveLength(6)
     expect(wrapper.findAll('.order-hero .demo-toggle__btn')).toHaveLength(0)
 
     const paymentStatus = cleanText(wrapper.get('[data-testid="payment-status"]').text())
@@ -489,15 +511,14 @@ describe('App: переключение демо-состояний', () => {
     )
     expect(wrapper.findAll('a[download]')).toHaveLength(1)
 
-    const paidText = wrapper.text()
-    expect(paidText).not.toContain('10/10')
+    const paidText = wrapper.get('main').text()
     expect(paidText).not.toContain('10 из 10')
     expect(paidText).not.toMatch(/\b(matched|pending|unpaid)\b/)
 
-    await demoButtons(wrapper)[0].trigger('click')
+    await paymentButtons(wrapper)[0].trigger('click')
 
-    expect(demoButtons(wrapper)[0].attributes('aria-pressed')).toBe('true')
-    expect(demoButtons(wrapper)[1].attributes('aria-pressed')).toBe('false')
+    expect(paymentButtons(wrapper)[0].attributes('aria-pressed')).toBe('true')
+    expect(paymentButtons(wrapper)[1].attributes('aria-pressed')).toBe('false')
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
       PROTOTYPE_INVOICE_NOTE,
     )
@@ -512,5 +533,125 @@ describe('App: переключение демо-состояний', () => {
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
     expect(wrapper.get('.timeline-card').element.outerHTML).toBe(timelineBefore)
     expect(wrapper.get('.invoice-card').element.outerHTML).toBe(invoiceCardBefore)
+  })
+})
+
+describe('App: переключение этапов обработки', () => {
+  it('показывает состояния 0/10, 9/10, 10/10 и завершённое, не затрагивая оплату', async () => {
+    const wrapper = mountApp()
+
+    await paymentButtons(wrapper)[1].trigger('click')
+
+    // 0/10 — заявка только получена
+    await processingButtons(wrapper)[0].trigger('click')
+
+    expect(processingButtons(wrapper).map((button) => button.attributes('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+    ])
+    expect(paymentButtons(wrapper).map((button) => button.attributes('aria-pressed'))).toEqual([
+      'false',
+      'true',
+    ])
+    expect(cleanText(wrapper.get('[data-testid="processing-status"]').text())).toBe(
+      'Заявка получена',
+    )
+    expect(cleanText(wrapper.get('.status-card').text())).toContain('0 из 10 позиций.')
+    expect(cleanText(wrapper.get('.status-card__action').text())).toBe(
+      'Действий от вас пока не требуется.',
+    )
+    expect(cleanText(wrapper.get('.timeline-card__next').text())).toBe(
+      'Что дальше: после получения заявки начнётся подбор товаров поставщиков.',
+    )
+    const receivedStages = wrapper.findAll('.timeline__item')
+    expect(receivedStages[0].classes()).toContain('timeline__item--current')
+    expect(receivedStages[1].classes()).toContain('timeline__item--future')
+    expect(cleanText(wrapper.get('.total-block__label').text())).toBe('Итог ещё не сформирован')
+    expect(wrapper.get('[data-testid="order-total"]').text()).toBe('—')
+    expect(cleanText(wrapper.get('.total-block__note').text())).toBe(
+      'Итог появится после подбора товаров.',
+    )
+    const receivedRows = wrapper.findAll('[data-testid="items-list"] > li')
+    expect(receivedRows).toHaveLength(10)
+    expect(receivedRows.every((row) => cleanText(row.text()).includes('Ожидает подбора'))).toBe(true)
+    expect(receivedRows.every((row) => !cleanText(row.text()).includes('₽'))).toBe(true)
+    expect(wrapper.findAll('a[download]')).toHaveLength(0)
+    expect(cleanText(wrapper.get('.action-text').text())).toBe(
+      'Счёт появится после подбора товаров.',
+    )
+    expect(cleanText(wrapper.get('.invoice-card').text())).toContain('0 позиций из 10')
+    expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Оплачено')
+    expect(cleanText(wrapper.get('.demo-panel__current').text())).toBe(
+      'Показано состояние: Заявка получена · 0/10 · Оплачено',
+    )
+
+    // 10/10 — предложение готово (позиция 10 и итог — явно демо)
+    await processingButtons(wrapper)[2].trigger('click')
+
+    expect(cleanText(wrapper.get('[data-testid="processing-status"]').text())).toBe(
+      'Предложение готово',
+    )
+    expect(cleanText(wrapper.get('.status-card__action').text())).toBe(
+      'Предложение готово — скачайте счёт PDF.',
+    )
+    expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`136${NBSP}786${NBSP}₽`)
+    expect(cleanText(wrapper.get('.total-block__label').text())).toBe(
+      'Итог по 10 подобранным позициям',
+    )
+    expect(wrapper.findAll('a[download]')).toHaveLength(1)
+    const offerRow10 = cleanText(wrapper.get('[data-item-id="10"]').text())
+    expect(offerRow10).toContain('Подобран')
+    expect(offerRow10).toContain('демо')
+    expect(offerRow10).toContain('DEMO-010')
+    expect(offerRow10).toContain('1 250,00 ₽')
+    expect(offerRow10).toContain('5 000,00 ₽')
+    expect(cleanText(wrapper.get('.invoice-card').text())).toContain('10 позиций из 10')
+    expect(cleanText(wrapper.get('.invoice-card').text())).toContain(
+      'Позиция 10 и итог — демо-данные.',
+    )
+    expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toContain(
+      'Позиция 10 и итог — демо-данные.',
+    )
+    const offerStages = wrapper.findAll('.timeline__item')
+    expect(offerStages[0].classes()).toContain('timeline__item--done')
+    expect(offerStages[1].classes()).toContain('timeline__item--done')
+    expect(offerStages[2].classes()).toContain('timeline__item--current')
+    expect(offerStages[3].classes()).toContain('timeline__item--future')
+    expect(cleanText(wrapper.get('.timeline-card__next').text())).toBe(
+      'Что дальше: проверьте предложение и скачайте счёт PDF; статус оплаты отмечается отдельно.',
+    )
+    expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Оплачено')
+
+    // Завершено — все четыре этапа пройдены
+    await processingButtons(wrapper)[3].trigger('click')
+
+    expect(cleanText(wrapper.get('[data-testid="processing-status"]').text())).toBe('Завершено')
+    expect(cleanText(wrapper.get('.status-card__action').text())).toBe(
+      'Заявка завершена. Действий не требуется.',
+    )
+    const completedStages = wrapper.findAll('.timeline__item')
+    expect(completedStages.every((stage) => stage.classes().includes('timeline__item--done'))).toBe(
+      true,
+    )
+    expect(cleanText(wrapper.get('.timeline-card__next').text())).toBe(
+      'Что дальше: заявка завершена; счёт PDF доступен для скачивания, статус оплаты отмечается отдельно.',
+    )
+    expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`136${NBSP}786${NBSP}₽`)
+    expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Оплачено')
+
+    // Возврат к исходному состоянию 9/10 — данные позиции 10 снова без предложения
+    await processingButtons(wrapper)[1].trigger('click')
+
+    expect(cleanText(wrapper.get('[data-testid="processing-status"]').text())).toBe(
+      'Подбор товаров',
+    )
+    expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`131${NBSP}786${NBSP}₽`)
+    expect(wrapper.findAll('a[download]')).toHaveLength(1)
+    const matchingRow10 = cleanText(wrapper.get('[data-item-id="10"]').text())
+    expect(matchingRow10).toContain('Ожидает подбора')
+    expect(matchingRow10).not.toContain('демо')
+    expect(matchingRow10).not.toContain('₽')
   })
 })

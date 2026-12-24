@@ -5,8 +5,11 @@ import { describe, expect, it } from 'vitest'
 import {
   DEMO_DATES,
   DEMO_INVOICE_NOTE,
+  DEMO_ITEM_10,
+  DEMO_ITEM_NOTE,
   DEMO_PAYMENT_NOTE,
   DEMO_PAYMENT_STATUS_NOTE,
+  DEMO_PROCESSING_LABELS,
   INVOICE_SUPPLIER,
   NBSP,
   PAYMENT_LABELS,
@@ -16,6 +19,8 @@ import {
   demoStateLabel,
   formatKopecks,
   formatWholeRubles,
+  getDemoItems,
+  getDemoProcessingContent,
   getProcessingStages,
   orderData,
   resolveInvoiceHref,
@@ -155,9 +160,16 @@ describe('статусная модель и подписи', () => {
     expect(DEMO_DATES.invoice).toBe('19.12.2026')
   })
 
-  it('формирует точные названия двух демо-состояний', () => {
-    expect(demoStateLabel(9, 10, 'unpaid')).toBe('Подбор 9/10 · Не оплачено')
-    expect(demoStateLabel(9, 10, 'paid')).toBe('Подбор 9/10 · Оплачено')
+  it('формирует точные названия этапов обработки и демо-состояний', () => {
+    expect(DEMO_PROCESSING_LABELS.received).toBe('Заявка получена · 0/10')
+    expect(DEMO_PROCESSING_LABELS.matching).toBe('Подбор товаров · 9/10')
+    expect(DEMO_PROCESSING_LABELS.offer).toBe('Предложение готово · 10/10')
+    expect(DEMO_PROCESSING_LABELS.completed).toBe('Завершено · 10/10')
+    expect(demoStateLabel('received', 'unpaid')).toBe('Заявка получена · 0/10 · Не оплачено')
+    expect(demoStateLabel('matching', 'unpaid')).toBe('Подбор товаров · 9/10 · Не оплачено')
+    expect(demoStateLabel('matching', 'paid')).toBe('Подбор товаров · 9/10 · Оплачено')
+    expect(demoStateLabel('offer', 'unpaid')).toBe('Предложение готово · 10/10 · Не оплачено')
+    expect(demoStateLabel('completed', 'paid')).toBe('Завершено · 10/10 · Оплачено')
   })
 
   it('содержит обязательные учебные пояснения про оплату и PDF', () => {
@@ -171,6 +183,93 @@ describe('статусная модель и подписи', () => {
     // Короткая учебная заметка не дублирует дисклеймер об оплате — он остаётся в баннере и блоках оплаты.
     expect(PROTOTYPE_INVOICE_NOTE).not.toContain('Не для реальных платежей')
     expect(orderData.invoice.note).toBe('Учебный счёт. Не для реальных платежей.')
+  })
+})
+
+describe('демо-этапы обработки', () => {
+  it('строит позиции и итог для состояний 0/10, 9/10 и 10/10', () => {
+    const receivedItems = getDemoItems('received')
+    const received = summarizeOrder(receivedItems)
+    expect(received.processedCount).toBe(0)
+    expect(received.pendingItems).toHaveLength(10)
+    expect(received.totalKopecks).toBe(0)
+    expect(receivedItems.every((item) => item.status === 'pending' && item.unitPriceKopecks === null)).toBe(true)
+
+    const matchingItems = getDemoItems('matching')
+    const matching = summarizeOrder(matchingItems)
+    expect(matching.processedCount).toBe(9)
+    expect(matching.totalKopecks).toBe(13_178_600)
+    expect(matching.totalFormatted).toBe(`131${NBSP}786${NBSP}₽`)
+    expect(matchingItems[9].unitPriceKopecks).toBeNull()
+    expect(matchingItems[9].isDemo).toBeUndefined()
+
+    const offerItems = getDemoItems('offer')
+    const offer = summarizeOrder(offerItems)
+    expect(offer.processedCount).toBe(10)
+    expect(offer.pendingItems).toHaveLength(0)
+    expect(offer.totalKopecks).toBe(13_678_600)
+    expect(offer.totalFormatted).toBe(`136${NBSP}786${NBSP}₽`)
+    const demoItem = offerItems.find((item) => item.id === 10)
+    expect(demoItem).toMatchObject({ ...DEMO_ITEM_10, status: 'matched', isDemo: true })
+    expect(demoItem?.unitPriceKopecks).toBe(125_000)
+    expect(demoItem?.lineTotalKopecks).toBe(
+      (demoItem?.quantity ?? 0) * (demoItem?.unitPriceKopecks ?? 0),
+    )
+    expect(getDemoItems('completed')).toEqual(offerItems)
+  })
+
+  it('строит этапы и тексты для каждого демо-этапа обработки', () => {
+    const receivedSummary = summarizeOrder(getDemoItems('received'))
+    const offerSummary = summarizeOrder(getDemoItems('offer'))
+
+    const receivedStages = getProcessingStages(receivedSummary, 'received')
+    expect(receivedStages.map((stage) => stage.state)).toEqual([
+      'current',
+      'future',
+      'future',
+      'future',
+    ])
+    expect(receivedStages[0].date).toBe('18.12.2026')
+
+    const offerStages = getProcessingStages(offerSummary, 'offer')
+    expect(offerStages.map((stage) => stage.state)).toEqual(['done', 'done', 'current', 'future'])
+    expect(offerStages[1].detail).toBe('10 из 10 позиций.')
+    expect(offerStages[2].date).toBe('19.12.2026')
+
+    const completedStages = getProcessingStages(offerSummary, 'completed')
+    expect(completedStages.map((stage) => stage.state)).toEqual(['done', 'done', 'done', 'done'])
+    expect(completedStages.map((stage) => stage.stateLabel)).toEqual([
+      'Пройден',
+      'Пройден',
+      'Пройден',
+      'Пройден',
+    ])
+
+    const receivedContent = getDemoProcessingContent('received', receivedSummary)
+    expect(receivedContent.canDownloadInvoice).toBe(false)
+    expect(receivedContent.totalLabel).toBe('Итог ещё не сформирован')
+    expect(receivedContent.totalValue).toBe('—')
+    expect(receivedContent.invoiceAmount).toBe('—')
+    expect(receivedContent.invoiceDate).toBeNull()
+
+    const matchingContent = getDemoProcessingContent(
+      'matching',
+      summarizeOrder(getDemoItems('matching')),
+    )
+    expect(matchingContent).toMatchObject({
+      canDownloadInvoice: true,
+      totalValue: `131${NBSP}786${NBSP}₽`,
+      actionText: 'Действий от вас пока не требуется.',
+    })
+
+    const offerContent = getDemoProcessingContent('offer', offerSummary)
+    expect(offerContent.actionText).toBe('Предложение готово — скачайте счёт PDF.')
+    expect(offerContent.totalValue).toBe(`136${NBSP}786${NBSP}₽`)
+    expect(offerContent.totalNote).toBe('Включает демо-данные позиции 10.')
+    expect(getDemoProcessingContent('completed', offerSummary).actionText).toBe(
+      'Заявка завершена. Действий не требуется.',
+    )
+    expect(DEMO_ITEM_NOTE).toBe('Позиция 10 и итог — демо-данные.')
   })
 })
 

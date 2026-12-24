@@ -37,6 +37,7 @@ defineProps<{
           >
             <span class="item-status__marker" aria-hidden="true"></span>
             {{ item.status === 'matched' ? 'Подобран' : 'Ожидает подбора' }}
+            <span v-if="item.isDemo" class="tag tag--demo">демо</span>
           </p>
         </div>
 
