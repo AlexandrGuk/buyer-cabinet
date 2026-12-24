@@ -7,7 +7,6 @@ import {
   DEMO_INVOICE_NOTE,
   DEMO_ITEM_10,
   DEMO_ITEM_NOTE,
-  DEMO_PAYMENT_NOTE,
   DEMO_PAYMENT_STATUS_NOTE,
   DEMO_PROCESSING_LABELS,
   INVOICE_SUPPLIER,
@@ -175,7 +174,6 @@ describe('статусная модель и подписи', () => {
   it('содержит обязательные учебные пояснения про оплату и PDF', () => {
     expect(PROTOTYPE_PAYMENT_NOTE).toBe('Оплата в прототипе не проводится.')
     expect(DEMO_PAYMENT_STATUS_NOTE).toBe('Оплата не проводилась.')
-    expect(DEMO_PAYMENT_NOTE).toBe('Оплата не проводилась. Статус изменён только в интерфейсе.')
     expect(DEMO_INVOICE_NOTE).toBe(
       'Оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».',
     )

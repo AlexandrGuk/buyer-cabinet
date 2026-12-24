@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import App from '../src/App.vue'
 import {
   DEMO_INVOICE_NOTE,
-  DEMO_PAYMENT_NOTE,
   DEMO_PAYMENT_STATUS_NOTE,
   NBSP,
   PROTOTYPE_INVOICE_NOTE,
@@ -60,7 +59,7 @@ describe('App: исходное состояние заявки', () => {
     expect(text).toContain('После обработки позиции 10 итог может измениться.')
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`131${NBSP}786${NBSP}₽`)
 
-    // Компоновка hero: слева заголовок → статусы → лента этапов → итог; справа CTA → оплата.
+    // Компоновка hero: слева заголовок → статусы → лента этапов → итог; справа только CTA.
     const heroMain = wrapper.get('.order-hero__main')
     expect(Array.from(heroMain.element.children).map((el) => el.className)).toEqual([
       'order-title',
@@ -71,12 +70,10 @@ describe('App: исходное состояние заявки', () => {
     const heroSide = wrapper.get('.order-hero__side')
     expect(Array.from(heroSide.element.children).map((el) => el.className)).toEqual([
       'order-hero__action',
-      'card payment-card',
     ])
     expect(heroSide.get('.order-hero__action').findAll('a[download]')).toHaveLength(1)
-    expect(heroSide.get('[data-testid="payment-block"]').element.tagName).toBe('ASIDE')
     expect(wrapper.findAll('.order-hero .timeline-card')).toHaveLength(1)
-    expect(wrapper.findAll('.order-hero [data-testid="payment-block"]')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="payment-block"]').exists()).toBe(false)
 
     // Шапка: только H1; панель состояний — в оранжевой плашке с тегом «Демо»;
     // в карточке заявки демо-блока и его кнопок нет.
@@ -302,7 +299,7 @@ describe('App: исходное состояние заявки', () => {
     expect(wrapper.find('.invoice-card a, .invoice-card button').exists()).toBe(false)
   })
 
-  it('показывает 4 этапа обработки лентой внутри hero и отдельный блок оплаты под CTA', () => {
+  it('показывает 4 этапа обработки лентой внутри hero и статус оплаты отдельно', () => {
     const wrapper = mountApp()
     const stages = wrapper.findAll('.timeline__item')
 
@@ -346,35 +343,20 @@ describe('App: исходное состояние заявки', () => {
       expect(future.attributes('aria-current')).toBeUndefined()
     }
 
-    // Блок оплаты — в правой колонке hero, под карточкой CTA.
+    // Отдельной карточки оплаты в правой колонке нет — только CTA-карточка,
+    // а статус оплаты показан в верхней статус-карточке.
     const heroSide = wrapper.get('.order-hero__side')
     expect(heroSide.findAll('.order-hero__action')).toHaveLength(1)
-    expect(heroSide.findAll('[data-testid="payment-block"]')).toHaveLength(1)
-    expect(wrapper.findAll('[data-testid="payment-block"]')).toHaveLength(1)
-    expect(wrapper.get('[data-testid="payment-block"]').classes()).toContain('payment-card')
+    expect(wrapper.find('[data-testid="payment-block"]').exists()).toBe(false)
 
-    const payment = cleanText(wrapper.get('[data-testid="payment-block"]').text())
+    const payment = cleanText(wrapper.get('[data-testid="payment-status"]').text())
     expect(payment).toContain('Оплата')
     expect(payment).toContain('Не оплачено')
-    expect(payment).toContain('Оплачено')
+    expect(payment).toContain(PROTOTYPE_PAYMENT_NOTE)
+    expect(payment).not.toContain('Оплачено')
     expect(payment).not.toContain('Текущий статус')
     expect(payment).not.toContain('Ожидается')
     expect(payment).not.toContain('Пройден')
-    expect(payment).toContain(PROTOTYPE_PAYMENT_NOTE)
-    expect(payment).not.toContain('Отдельный от обработки процесс')
-    expect(payment).not.toContain('Статус оплаты не меняет этап')
-
-    // В блоке оплаты просто два состояния: активное выделено, подписи-этапы не выводятся.
-    const paymentStates = wrapper.findAll('.payment-state')
-    expect(paymentStates).toHaveLength(2)
-    expect(paymentStates.map((state) => cleanText(state.text()))).toEqual([
-      'Не оплачено',
-      'Оплачено',
-    ])
-    expect(paymentStates[0].classes()).toContain('payment-state--unpaid')
-    expect(paymentStates[1].classes()).toContain('payment-state--inactive')
-    expect(paymentStates[0].attributes('aria-current')).toBe('true')
-    expect(paymentStates[1].attributes('aria-current')).toBeUndefined()
   })
 
   it('выводит все 10 позиций строго по порядку с полными данными', () => {
@@ -509,9 +491,9 @@ describe('App: переключение демо-состояний', () => {
     const paymentStatus = cleanText(wrapper.get('[data-testid="payment-status"]').text())
     expect(paymentStatus).toContain('Оплачено')
     expect(paymentStatus).toContain(DEMO_PAYMENT_STATUS_NOTE)
-    expect(paymentStatus).not.toContain(DEMO_PAYMENT_NOTE)
     expect(paymentStatus).not.toContain('Не оплачено')
     expect(paymentStatus.toLowerCase()).not.toContain('демо')
+    expect(wrapper.find('[data-testid="payment-block"]').exists()).toBe(false)
 
     // Единственная кнопка (в hero) меняет заметку на демо-пояснение; карточка счёта не меняется.
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
@@ -519,19 +501,6 @@ describe('App: переключение демо-состояний', () => {
     )
     expect(wrapper.find('[data-testid="invoice-card-note"]').exists()).toBe(false)
     expect(wrapper.findAll('.invoice-card a')).toHaveLength(0)
-
-    const paymentBlock = cleanText(wrapper.get('[data-testid="payment-block"]').text())
-    expect(paymentBlock).toContain('Оплачено')
-    expect(paymentBlock).not.toContain('Текущий статус')
-    expect(paymentBlock).not.toContain('Ожидается')
-    expect(paymentBlock).not.toContain('Пройден')
-    expect(paymentBlock.toLowerCase()).not.toContain('демо')
-    expect(cleanText(wrapper.get('[data-testid="payment-note"]').text())).toBe(DEMO_PAYMENT_NOTE)
-    const paidStates = wrapper.findAll('.payment-state')
-    expect(paidStates[0].classes()).toContain('payment-state--inactive')
-    expect(paidStates[1].classes()).toContain('payment-state--paid')
-    expect(paidStates[1].attributes('aria-current')).toBe('true')
-    expect(paidStates[0].attributes('aria-current')).toBeUndefined()
 
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
     expect(wrapper.get('.timeline-card').element.outerHTML).toBe(timelineBefore)
@@ -558,9 +527,6 @@ describe('App: переключение демо-состояний', () => {
     )
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
       'Учебный счёт.',
-    )
-    expect(cleanText(wrapper.get('[data-testid="payment-note"]').text())).toBe(
-      PROTOTYPE_PAYMENT_NOTE,
     )
     expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Не оплачено')
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(totalBefore)

@@ -4,7 +4,6 @@ import DemoPanel from './components/DemoPanel.vue'
 import DownloadInvoiceLink from './components/DownloadInvoiceLink.vue'
 import OrderItems from './components/OrderItems.vue'
 import PayerDetails from './components/PayerDetails.vue'
-import PaymentBlock from './components/PaymentBlock.vue'
 import ProcessingTimeline from './components/ProcessingTimeline.vue'
 import {
   DEMO_INVOICE_NOTE,
@@ -142,8 +141,6 @@ const paymentStatusNote = computed(() =>
             {{ orderData.invoice.filename }}
           </p>
         </aside>
-
-        <PaymentBlock :status="demoPaymentStatus" />
       </div>
     </section>
 

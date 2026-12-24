@@ -915,94 +915,6 @@ main:focus {
   color: var(--text);
 }
 
-/* Оплата — компактная карточка в правой колонке hero под CTA */
-
-.payment-card {
-  padding: 10px 12px;
-  background-color: var(--surface-muted);
-  border-radius: var(--radius-panel);
-}
-
-.payment-card .card-title {
-  font-size: 13.5px;
-  line-height: 1.3;
-}
-
-.payment-states {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 6px;
-  list-style: none;
-  padding: 0;
-}
-
-.payment-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: center;
-}
-
-.payment-state__marker {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--border-strong);
-}
-
-.payment-state--inactive {
-  background-color: var(--surface);
-  border-color: var(--border);
-  color: var(--text-secondary);
-}
-
-.payment-state--unpaid {
-  background-color: var(--warm-bg);
-  border-color: var(--warning-border);
-  color: var(--warning-text);
-}
-
-.payment-state--unpaid .payment-state__marker {
-  background-color: var(--warning-text);
-}
-
-.payment-state--paid {
-  background-color: var(--success-bg);
-  border-color: var(--success-border);
-  color: var(--success-text);
-}
-
-.payment-state--paid .payment-state__marker {
-  background-color: var(--success-text);
-}
-
-.payment-note {
-  margin-top: 6px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-
-.payment-note--demo {
-  padding: 4px 6px;
-  background-color: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  border-radius: 6px;
-  color: var(--accent-ink);
-  line-height: 1.35;
-}
-
 /* --------------------------------------------------------------------------
    Счёт
    -------------------------------------------------------------------------- */
@@ -1795,10 +1707,6 @@ main:focus {
 
   .card {
     padding: 13px 14px;
-  }
-
-  .payment-card {
-    padding: 10px 12px;
   }
 
   .invoice-card {
