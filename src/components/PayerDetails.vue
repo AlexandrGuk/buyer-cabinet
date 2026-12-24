@@ -10,7 +10,7 @@ defineProps<{
   <div class="card payer-card">
     <dl class="payer-grid">
       <div class="payer-field payer-field--wide">
-        <dt>Плательщик</dt>
+        <dt>Организация</dt>
         <dd class="payer-name">{{ payer.name }}</dd>
       </div>
       <div class="payer-field">
@@ -33,7 +33,7 @@ defineProps<{
 
     <p class="fictional-note" role="note">
       <span class="fictional-note__mark" aria-hidden="true">i</span>
-      <span>{{ payer.note }}</span>
+      <span>Вымышленные учебные реквизиты.</span>
     </p>
   </div>
 </template>

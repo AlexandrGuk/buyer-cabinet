@@ -28,15 +28,10 @@ function select(status: DemoPaymentStatus) {
 </script>
 
 <template>
-  <section class="demo-panel" aria-labelledby="demo-panel-title">
+  <div class="demo-panel" role="group" aria-labelledby="demo-panel-title">
     <div class="demo-panel__intro">
-      <p class="eyebrow">Учебный демо-режим</p>
-      <h3 id="demo-panel-title" class="demo-panel__title">Демо-состояния</h3>
-      <p class="demo-panel__text">
-        Два состояния одной и той же заявки ({{ processedCount }} + {{ totalCount - processedCount }}).
-        Переключается только статус оплаты в интерфейсе: состав позиций, цены, итог и этап
-        обработки не меняются. Оплата не проводится.
-      </p>
+      <p id="demo-panel-title" class="demo-panel__title">Демо-состояния</p>
+      <p class="demo-panel__text">Только статус оплаты — остальные данные не меняются.</p>
     </div>
 
     <div class="demo-panel__controls">
@@ -62,9 +57,9 @@ function select(status: DemoPaymentStatus) {
           {{ paidLabel }}
         </button>
       </div>
-      <p class="demo-panel__current" aria-live="polite">
+      <p class="sr-only demo-panel__current" aria-live="polite">
         Показано состояние: <strong>{{ currentLabel }}</strong>
       </p>
     </div>
-  </section>
+  </div>
 </template>

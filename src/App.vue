@@ -9,9 +9,10 @@ import ProcessingTimeline from './components/ProcessingTimeline.vue'
 import {
   DEMO_DATES,
   DEMO_INVOICE_NOTE,
-  DEMO_PAYMENT_NOTE,
+  DEMO_PAYMENT_STATUS_NOTE,
   INVOICE_SUPPLIER,
   PAYMENT_LABELS,
+  PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
   getProcessingStages,
   orderData,
@@ -33,7 +34,10 @@ const invoiceHref = computed(() =>
   resolveInvoiceHref(import.meta.env.BASE_URL, orderData.invoice.filename),
 )
 const invoiceActionNote = computed(() =>
-  isDemoPaid.value ? DEMO_INVOICE_NOTE : orderData.invoice.note,
+  isDemoPaid.value ? DEMO_INVOICE_NOTE : PROTOTYPE_INVOICE_NOTE,
+)
+const paymentStatusNote = computed(() =>
+  isDemoPaid.value ? DEMO_PAYMENT_STATUS_NOTE : PROTOTYPE_PAYMENT_NOTE,
 )
 </script>
 
@@ -48,34 +52,33 @@ const invoiceActionNote = computed(() =>
   </div>
 
   <header class="site-header">
-    <div class="container">
-      <p class="eyebrow">Учебный прототип</p>
+    <div class="container site-header__inner">
       <h1 class="site-title">Кабинет покупателя</h1>
-      <p class="site-subtitle">Статус заявки, подобранные товары и счёт в одном месте</p>
+
+      <DemoPanel
+        v-model="demoPaymentStatus"
+        :processed-count="summary.processedCount"
+        :total-count="summary.totalCount"
+      />
     </div>
   </header>
 
   <main id="main-content" class="container page" tabindex="-1">
     <section class="order-hero" aria-labelledby="order-title">
       <div class="order-hero__main">
-        <p class="eyebrow">Ваша заявка</p>
         <h2 id="order-title" class="order-title">Заявка №{{ orderData.number }}</h2>
-        <p class="order-lead">
-          Заявка в обработке: подобрано {{ summary.processedCount }} из {{ summary.totalCount }}
-          позиций. Следующее действие покупателя — скачать счёт PDF.
-        </p>
 
         <div class="status-grid">
           <div class="status-card">
             <p class="status-card__label">Обработка заявки</p>
             <p class="status-card__value">
               <span class="status-dot status-dot--progress" aria-hidden="true"></span>
-              В обработке
+              Подбор товаров
             </p>
             <p class="status-card__detail">
-              Текущий этап — «Подбор товаров»: {{ summary.processedCount }} из
-              {{ summary.totalCount }} позиций.
+              {{ summary.processedCount }} из {{ summary.totalCount }} позиций.
             </p>
+            <p class="status-card__action">Действий от вас пока не требуется.</p>
           </div>
 
           <div class="status-card" data-testid="payment-status">
@@ -90,10 +93,12 @@ const invoiceActionNote = computed(() =>
               <span v-if="isDemoPaid" class="tag tag--demo">демо</span>
             </p>
             <p class="status-card__detail">
-              {{ isDemoPaid ? DEMO_PAYMENT_NOTE : PROTOTYPE_PAYMENT_NOTE }}
+              {{ paymentStatusNote }}
             </p>
           </div>
         </div>
+
+        <ProcessingTimeline :stages="stages" :pending-id="pendingId" />
 
         <div class="total-block">
           <p class="total-block__label">
@@ -106,102 +111,59 @@ const invoiceActionNote = computed(() =>
         </div>
       </div>
 
-      <aside class="order-hero__action" aria-labelledby="action-title">
-        <p class="action-eyebrow">Следующее действие</p>
-        <h3 id="action-title" class="action-title">Счёт {{ orderData.invoice.number }}</h3>
-        <p class="action-text">
-          Счёт на {{ summary.processedCount }} подобранных позиций уже доступен для скачивания.
-          Позиция {{ pendingId }} в него пока не входит.
-        </p>
+      <div class="order-hero__side">
+        <aside class="order-hero__action" aria-labelledby="action-title">
+          <h3 id="action-title" class="action-title">Счёт {{ orderData.invoice.number }}</h3>
+          <p class="action-text">
+            Счёт на {{ summary.processedCount }} позиций. Позицию {{ pendingId }} добавим позже.
+          </p>
 
-        <DownloadInvoiceLink :href="invoiceHref" :filename="orderData.invoice.filename" />
+          <DownloadInvoiceLink :href="invoiceHref" :filename="orderData.invoice.filename" />
 
-        <p
-          class="action-note"
-          :class="{ 'action-note--demo': isDemoPaid }"
-          data-testid="invoice-action-note"
-        >
-          {{ invoiceActionNote }}
-        </p>
-        <p class="action-meta">Файл {{ orderData.invoice.filename }} · PDF</p>
-      </aside>
+          <p
+            class="action-note"
+            :class="{ 'action-note--demo': isDemoPaid }"
+            data-testid="invoice-action-note"
+          >
+            {{ invoiceActionNote }}
+          </p>
+          <p class="action-meta">{{ orderData.invoice.filename }}</p>
+        </aside>
 
-      <DemoPanel
-        v-model="demoPaymentStatus"
-        class="order-hero__demo"
-        :processed-count="summary.processedCount"
-        :total-count="summary.totalCount"
-      />
-    </section>
-
-    <section class="section" aria-labelledby="next-title">
-      <div class="section-heading">
-        <p class="eyebrow">Порядок действий</p>
-        <h2 id="next-title" class="section-title">Что дальше</h2>
-      </div>
-
-      <ol class="steps-list" role="list">
-        <li class="step-card">
-          <span class="step-card__num" aria-hidden="true">1</span>
-          <div class="step-card__body">
-            <h3 class="step-card__title">Скачать счёт PDF</h3>
-            <p>
-              Счёт {{ orderData.invoice.number }} на {{ summary.processedCount }} подобранных
-              позиций уже доступен для скачивания.
-            </p>
-          </div>
-        </li>
-        <li class="step-card">
-          <span class="step-card__num" aria-hidden="true">2</span>
-          <div class="step-card__body">
-            <h3 class="step-card__title">
-              Дождаться обработки позиции {{ pendingId }}
-            </h3>
-            <p>
-              Позиция {{ pendingId }} «{{ pendingItem?.clientName }}» ожидает подбора. Она не
-              входит в текущий счёт и итог; после её обработки итог может измениться.
-            </p>
-          </div>
-        </li>
-        <li class="step-card step-card--notice">
-          <span class="step-card__num" aria-hidden="true">3</span>
-          <div class="step-card__body">
-            <h3 class="step-card__title">Оплата в прототипе не проводится</h3>
-            <p>
-              Реальная оплата по счёту в учебном интерфейсе недоступна. В демо-режиме статус
-              оплаты меняется только на экране.
-            </p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="section" aria-labelledby="progress-title">
-      <div class="section-heading">
-        <p class="eyebrow">Статусы</p>
-        <h2 id="progress-title" class="section-title">Обработка заявки</h2>
-        <p class="section-lead">
-          Обработка заявки и оплата — два отдельных процесса. Ниже видно, какие этапы обработки
-          пройдены, какой идёт сейчас и что ожидается дальше.
-        </p>
-      </div>
-
-      <div class="progress-grid">
-        <ProcessingTimeline :stages="stages" />
         <PaymentBlock :status="demoPaymentStatus" />
       </div>
     </section>
 
-    <section class="section" aria-labelledby="invoice-title">
-      <div class="section-heading">
-        <p class="eyebrow">Документ</p>
-        <h2 id="invoice-title" class="section-title">Счёт и предложение</h2>
+    <section class="section" aria-labelledby="items-title">
+      <div class="section-heading section-heading--row">
+        <h2 id="items-title" class="section-title">Товарные позиции</h2>
+        <p class="items-summary">
+          <span>Подобрано {{ summary.processedCount }} из {{ summary.totalCount }}</span>
+        </p>
       </div>
 
+      <OrderItems :items="orderData.items" />
+
+      <div class="items-recap" data-testid="items-total">
+        <div>
+          <p class="items-recap__label">
+            Итог по {{ summary.processedCount }} подобранным позициям
+          </p>
+          <p class="items-recap__note">
+            Позиция {{ pendingId }} не входит в итог. После её обработки итог может измениться.
+          </p>
+        </div>
+        <p class="items-recap__value">{{ summary.totalFormatted }}</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="invoice-title">
       <div class="card invoice-card">
         <div class="invoice-card__info">
           <div class="invoice-card__head">
-            <h3 class="invoice-card__title">Счёт {{ orderData.invoice.number }}</h3>
+            <h2 id="invoice-title" class="invoice-card__title">
+              Счёт {{ orderData.invoice.number }}
+            </h2>
             <span class="tag tag--neutral">Учебный документ</span>
           </div>
 
@@ -220,62 +182,20 @@ const invoiceActionNote = computed(() =>
             </div>
             <div class="invoice-meta__item">
               <dt>Состав счёта</dt>
-              <dd>{{ summary.processedCount }} подобранных позиций из {{ summary.totalCount }}</dd>
+              <dd>{{ summary.processedCount }} позиций из {{ summary.totalCount }}</dd>
             </div>
           </dl>
 
           <p class="invoice-card__note">
-            Счёт {{ orderData.invoice.number }} на {{ summary.processedCount }} подобранных позиций
-            уже действителен. Позиция {{ pendingId }} в него не входит и будет добавлена позже.
-            Оплата в прототипе не проводится.
+            Счёт на {{ summary.processedCount }} позиций уже действителен. Позицию
+            {{ pendingId }} добавим после подбора.
           </p>
         </div>
-
-        <div class="invoice-card__action">
-          <DownloadInvoiceLink :href="invoiceHref" :filename="orderData.invoice.filename" />
-          <p
-            class="action-note"
-            :class="{ 'action-note--demo': isDemoPaid }"
-            data-testid="invoice-card-note"
-          >
-            {{ invoiceActionNote }}
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="items-title">
-      <div class="section-heading section-heading--row">
-        <div>
-          <p class="eyebrow">Состав заявки</p>
-          <h2 id="items-title" class="section-title">Товарные позиции</h2>
-        </div>
-        <p class="items-summary">
-          <span>Подобрано {{ summary.processedCount }} из {{ summary.totalCount }}</span>
-          <span class="items-summary__sep" aria-hidden="true">·</span>
-          <span>Ожидает подбора: {{ summary.pendingItems.length }}</span>
-        </p>
-      </div>
-
-      <OrderItems :items="orderData.items" />
-
-      <div class="items-recap" data-testid="items-total">
-        <div>
-          <p class="items-recap__label">
-            Итог по {{ summary.processedCount }} подобранным позициям
-          </p>
-          <p class="items-recap__note">
-            Позиция {{ pendingId }} не входит в итог. После обработки позиции {{ pendingId }} итог
-            может измениться.
-          </p>
-        </div>
-        <p class="items-recap__value">{{ summary.totalFormatted }}</p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="payer-title">
       <div class="section-heading">
-        <p class="eyebrow">Реквизиты</p>
         <h2 id="payer-title" class="section-title">Плательщик</h2>
       </div>
       <PayerDetails :payer="orderData.payer" />
@@ -285,10 +205,6 @@ const invoiceActionNote = computed(() =>
   <footer class="site-footer">
     <div class="container site-footer__inner">
       <p class="site-footer__title">Кабинет покупателя · учебный прототип</p>
-      <p class="site-footer__text">
-        Все данные, реквизиты и документы вымышленные и предназначены только для демонстрации.
-        Оплата в прототипе не проводится; демо-статус оплаты меняется только в интерфейсе.
-      </p>
     </div>
   </footer>
 </template>

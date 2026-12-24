@@ -15,7 +15,6 @@ const isPaid = computed(() => props.status === 'paid')
 
 <template>
   <aside class="card payment-card" aria-labelledby="payment-title" data-testid="payment-block">
-    <p class="eyebrow">Отдельный от обработки процесс</p>
     <h3 id="payment-title" class="card-title">Оплата</h3>
 
     <ol class="payment-steps" role="list">
@@ -59,7 +58,7 @@ const isPaid = computed(() => props.status === 'paid')
             <span v-if="isPaid" class="tag tag--demo">демо</span>
           </p>
           <p class="payment-step__state">
-            {{ isPaid ? 'Текущий статус · демо' : 'Ожидается' }}
+            {{ isPaid ? 'Текущий статус' : 'Ожидается' }}
           </p>
         </div>
       </li>
@@ -67,10 +66,6 @@ const isPaid = computed(() => props.status === 'paid')
 
     <p class="payment-note" :class="{ 'payment-note--demo': isPaid }" data-testid="payment-note">
       {{ isPaid ? DEMO_PAYMENT_NOTE : PROTOTYPE_PAYMENT_NOTE }}
-    </p>
-    <p class="payment-hint">
-      Статус оплаты не меняет этап обработки заявки. В демо-режиме меняется только отображение
-      статуса оплаты.
     </p>
   </aside>
 </template>

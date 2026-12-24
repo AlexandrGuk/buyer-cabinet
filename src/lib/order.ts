@@ -68,11 +68,18 @@ export const PAYMENT_LABELS: Record<DemoPaymentStatus, string> = {
 
 export const PROTOTYPE_PAYMENT_NOTE = 'Оплата в прототипе не проводится.'
 
-export const DEMO_PAYMENT_NOTE =
-  'Демо-режим: статус оплаты изменён только в интерфейсе. Оплата не проводилась.'
+/** Статус оплаты в верхнем блоке заявки (paid). */
+export const DEMO_PAYMENT_STATUS_NOTE = 'Оплата не проводилась.'
 
+/** Примечание в блоке оплаты (paid). */
+export const DEMO_PAYMENT_NOTE = 'Оплата не проводилась. Статус изменён только в интерфейсе.'
+
+/** Заметка у кнопки скачивания в состоянии «Не оплачено». */
+export const PROTOTYPE_INVOICE_NOTE = 'Учебный счёт.'
+
+/** Заметка у кнопки скачивания в верхнем блоке (paid). */
 export const DEMO_INVOICE_NOTE =
-  'Демо-режим: статус оплаты изменён только в интерфейсе. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено». Не для реальных платежей.'
+  'Демо: оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».'
 
 function groupThousands(value: number): string {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP)
@@ -152,7 +159,7 @@ export function getProcessingStages(summary: OrderSummary): ProcessingStage[] {
       state: 'current',
       stateLabel: 'Текущий этап',
       date: DEMO_DATES.matching,
-      detail: `Подобрано ${summary.processedCount} из ${summary.totalCount} позиций.`,
+      detail: `${summary.processedCount} из ${summary.totalCount} позиций.`,
     },
     {
       id: 'offer',

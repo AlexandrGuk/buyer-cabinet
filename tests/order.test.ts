@@ -6,9 +6,11 @@ import {
   DEMO_DATES,
   DEMO_INVOICE_NOTE,
   DEMO_PAYMENT_NOTE,
+  DEMO_PAYMENT_STATUS_NOTE,
   INVOICE_SUPPLIER,
   NBSP,
   PAYMENT_LABELS,
+  PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
   calculateTotalKopecks,
   demoStateLabel,
@@ -149,7 +151,7 @@ describe('статусная модель и подписи', () => {
     expect(stages[1].date).toBe('19.12.2026')
     expect(stages[2].date).toBeNull()
     expect(stages[3].date).toBeNull()
-    expect(stages[1].detail).toBe('Подобрано 9 из 10 позиций.')
+    expect(stages[1].detail).toBe('9 из 10 позиций.')
     expect(DEMO_DATES.invoice).toBe('19.12.2026')
   })
 
@@ -160,11 +162,15 @@ describe('статусная модель и подписи', () => {
 
   it('содержит обязательные учебные пояснения про оплату и PDF', () => {
     expect(PROTOTYPE_PAYMENT_NOTE).toBe('Оплата в прототипе не проводится.')
-    expect(DEMO_PAYMENT_NOTE).toContain('статус оплаты изменён только в интерфейсе')
-    expect(DEMO_PAYMENT_NOTE).toContain('Оплата не проводилась')
+    expect(DEMO_PAYMENT_STATUS_NOTE).toBe('Оплата не проводилась.')
+    expect(DEMO_PAYMENT_NOTE).toBe('Оплата не проводилась. Статус изменён только в интерфейсе.')
     expect(DEMO_INVOICE_NOTE).toBe(
-      'Демо-режим: статус оплаты изменён только в интерфейсе. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено». Не для реальных платежей.',
+      'Демо: оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».',
     )
+    expect(PROTOTYPE_INVOICE_NOTE).toBe('Учебный счёт.')
+    // Короткая учебная заметка не дублирует дисклеймер об оплате — он остаётся в баннере и блоках оплаты.
+    expect(PROTOTYPE_INVOICE_NOTE).not.toContain('Не для реальных платежей')
+    expect(orderData.invoice.note).toBe('Учебный счёт. Не для реальных платежей.')
   })
 })
 
