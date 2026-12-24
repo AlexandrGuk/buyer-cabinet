@@ -5,7 +5,6 @@ import {
   DEMO_INVOICE_NOTE,
   DEMO_PAYMENT_STATUS_NOTE,
   NBSP,
-  PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
   orderData,
 } from '../src/lib/order'
@@ -137,14 +136,16 @@ describe('App: исходное состояние заявки', () => {
     expect(action.element.firstElementChild).toBe(actionTitle.element)
     expect(action.find('.action-eyebrow').exists()).toBe(false)
     expect(cleanText(action.text())).not.toContain('Ваше следующее действие')
-    // Состав CTA-карточки по порядку: заголовок → текст → кнопка → заметка → имя файла.
+    // Состав CTA-карточки по порядку: заголовок → текст → кнопка.
+    // В исходном состоянии без заметки и имени файла — без лишнего текста под кнопкой.
     expect(Array.from(action.element.children).map((el) => cleanText(el.textContent ?? ''))).toEqual([
       'Счёт DEMO-853933',
       'Счёт на 9 позиций. Позицию 10 добавим позже.',
       'Скачать счёт PDF',
-      'Учебный счёт.',
-      'invoice-demo.pdf',
     ])
+    expect(action.find('[data-testid="invoice-action-note"]').exists()).toBe(false)
+    expect(cleanText(action.text())).not.toContain('Учебный счёт.')
+    expect(cleanText(action.text())).not.toContain('invoice-demo.pdf')
 
     // Следующий шаг и действие покупателя показаны компактно в ленте этапов и карточке обработки;
     // отдельной секции «Что дальше» со списком шагов и прогресс-грида нет.
@@ -264,11 +265,9 @@ describe('App: исходное состояние заявки', () => {
     expect(wrapper.findAll('.invoice-card button')).toHaveLength(0)
     expect(wrapper.findAll('button')).toHaveLength(6)
 
-    // B4: короткая заметка у кнопки в unpaid-состоянии.
-    expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
-      PROTOTYPE_INVOICE_NOTE,
-    )
-    expect(PROTOTYPE_INVOICE_NOTE).toBe('Учебный счёт.')
+    // В исходном состоянии под кнопкой нет заметки и имени файла.
+    expect(wrapper.find('[data-testid="invoice-action-note"]').exists()).toBe(false)
+    expect(wrapper.find('.action-meta').exists()).toBe(false)
   })
 
   it('показывает карточку счёта с поставщиком, датой и учебными пометками', () => {
@@ -531,12 +530,8 @@ describe('App: переключение демо-состояний', () => {
 
     expect(paymentButtons(wrapper)[0].attributes('aria-pressed')).toBe('true')
     expect(paymentButtons(wrapper)[1].attributes('aria-pressed')).toBe('false')
-    expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
-      PROTOTYPE_INVOICE_NOTE,
-    )
-    expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
-      'Учебный счёт.',
-    )
+    expect(wrapper.find('[data-testid="invoice-action-note"]').exists()).toBe(false)
+    expect(wrapper.find('.action-meta').exists()).toBe(false)
     expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Не оплачено')
     expect(wrapper.get('[data-testid="payment-status"]').classes()).toContain('status-card--unpaid')
     expect(wrapper.get('[data-testid="payment-status"]').classes()).not.toContain('status-card--paid')

@@ -12,7 +12,6 @@ import {
   INVOICE_SUPPLIER,
   PAYMENT_LABELS,
   PROCESSING_LABELS,
-  PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
   getDemoItems,
   getDemoProcessingContent,
@@ -41,13 +40,15 @@ const paymentLabel = computed(() => PAYMENT_LABELS[demoPaymentStatus.value])
 const invoiceHref = computed(() =>
   resolveInvoiceHref(import.meta.env.BASE_URL, orderData.invoice.filename),
 )
+const showInvoiceNote = computed(() => isDemoPaid.value || isDemoTen.value)
 const invoiceActionNote = computed(() => {
-  if (!isDemoTen.value) {
-    return isDemoPaid.value ? DEMO_INVOICE_NOTE : PROTOTYPE_INVOICE_NOTE
+  if (isDemoPaid.value && isDemoTen.value) {
+    return `${DEMO_INVOICE_NOTE} ${DEMO_ITEM_NOTE}`
   }
-  return isDemoPaid.value
-    ? `${DEMO_INVOICE_NOTE} ${DEMO_ITEM_NOTE}`
-    : `Учебный счёт. ${DEMO_ITEM_NOTE}`
+  if (isDemoPaid.value) {
+    return DEMO_INVOICE_NOTE
+  }
+  return isDemoTen.value ? DEMO_ITEM_NOTE : ''
 })
 const paymentStatusNote = computed(() =>
   isDemoPaid.value ? DEMO_PAYMENT_STATUS_NOTE : PROTOTYPE_PAYMENT_NOTE,
@@ -128,15 +129,12 @@ const paymentStatusNote = computed(() =>
           />
 
           <p
-            v-if="content.canDownloadInvoice"
+            v-if="content.canDownloadInvoice && showInvoiceNote"
             class="action-note"
             :class="{ 'action-note--demo': isDemoPaid || isDemoTen }"
             data-testid="invoice-action-note"
           >
             {{ invoiceActionNote }}
-          </p>
-          <p v-if="content.canDownloadInvoice" class="action-meta">
-            {{ orderData.invoice.filename }}
           </p>
         </aside>
 

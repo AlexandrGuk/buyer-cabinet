@@ -12,7 +12,6 @@ import {
   INVOICE_SUPPLIER,
   NBSP,
   PAYMENT_LABELS,
-  PROTOTYPE_INVOICE_NOTE,
   PROTOTYPE_PAYMENT_NOTE,
   calculateTotalKopecks,
   demoStateLabel,
@@ -177,9 +176,6 @@ describe('статусная модель и подписи', () => {
     expect(DEMO_INVOICE_NOTE).toBe(
       'Оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».',
     )
-    expect(PROTOTYPE_INVOICE_NOTE).toBe('Учебный счёт.')
-    // Короткая учебная заметка не дублирует дисклеймер об оплате — он остаётся в баннере и блоках оплаты.
-    expect(PROTOTYPE_INVOICE_NOTE).not.toContain('Не для реальных платежей')
     expect(orderData.invoice.note).toBe('Учебный счёт. Не для реальных платежей.')
   })
 })

@@ -114,9 +114,6 @@ export const PROTOTYPE_PAYMENT_NOTE = 'Оплата в прототипе не �
 /** Статус оплаты в верхнем блоке заявки (paid). */
 export const DEMO_PAYMENT_STATUS_NOTE = 'Оплата не проводилась.'
 
-/** Заметка у кнопки скачивания в состоянии «Не оплачено». */
-export const PROTOTYPE_INVOICE_NOTE = 'Учебный счёт.'
-
 /** Заметка у кнопки скачивания в верхнем блоке (paid). */
 export const DEMO_INVOICE_NOTE =
   'Оплата не проводилась. Скачиваемый PDF — исходный учебный счёт со статусом «не оплачено».'

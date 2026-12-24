@@ -402,14 +402,19 @@ main:focus {
 
 .order-hero__main {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
 }
 
-/* Правая колонка hero: только CTA, выровнена по верхнему краю статус-карточек */
+/* Правая колонка hero: CTA и итог; тянется по высоте левой колонки,
+   чтобы нижние края карточки этапов и карточки итога совпадали */
 .order-hero__side {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  align-self: stretch;
 }
 
 .order-title {
@@ -511,6 +516,10 @@ main:focus {
 }
 
 .total-block {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: 12px 14px;
   background-color: var(--surface-muted);
   border: 1px solid var(--border);
@@ -586,13 +595,6 @@ main:focus {
   border-radius: 6px;
   color: var(--accent-ink);
   line-height: 1.35;
-}
-
-.action-meta {
-  margin-top: 4px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--text-muted);
 }
 
 /* Демо-панель в оранжевой плашке: этапы обработки и оплата переключаются независимо */
@@ -768,6 +770,7 @@ main:focus {
    -------------------------------------------------------------------------- */
 
 .timeline-card {
+  flex: 1 1 auto;
   min-width: 0;
   margin-top: 12px;
   padding: 8px 10px 9px;
