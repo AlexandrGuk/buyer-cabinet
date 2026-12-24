@@ -228,7 +228,12 @@ describe('демо-этапы обработки', () => {
     const offerStages = getProcessingStages(offerSummary, 'offer')
     expect(offerStages.map((stage) => stage.state)).toEqual(['done', 'done', 'current', 'future'])
     expect(offerStages[1].detail).toBe('10 из 10 позиций.')
-    expect(offerStages[2].date).toBe('19.12.2026')
+    expect(offerStages.map((stage) => stage.date)).toEqual([
+      '18.12.2026',
+      '19.12.2026',
+      null,
+      null,
+    ])
 
     const completedStages = getProcessingStages(offerSummary, 'completed')
     expect(completedStages.map((stage) => stage.state)).toEqual(['done', 'done', 'done', 'done'])
@@ -237,6 +242,12 @@ describe('демо-этапы обработки', () => {
       'Пройден',
       'Пройден',
       'Пройден',
+    ])
+    expect(completedStages.map((stage) => stage.date)).toEqual([
+      '18.12.2026',
+      '19.12.2026',
+      null,
+      null,
     ])
 
     const receivedContent = getDemoProcessingContent('received', receivedSummary)

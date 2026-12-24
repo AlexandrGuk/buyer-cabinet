@@ -155,14 +155,6 @@ const paymentStatusNote = computed(() =>
       </div>
 
       <OrderItems :items="items" />
-
-      <div class="items-recap" data-testid="items-total">
-        <div>
-          <p class="items-recap__label">{{ content.totalLabel }}</p>
-          <p class="items-recap__note">{{ content.itemsRecapNote }}</p>
-        </div>
-        <p class="items-recap__value">{{ content.totalValue }}</p>
-      </div>
     </section>
 
     <section class="section" aria-labelledby="invoice-title">

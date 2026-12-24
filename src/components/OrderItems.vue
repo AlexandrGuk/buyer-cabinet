@@ -46,23 +46,6 @@ defineProps<{
             <p class="item-name">{{ item.clientName }}</p>
           </div>
 
-          <div class="item-arrow" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              focusable="false"
-            >
-              <path d="M4 12h15" />
-              <path d="m13 6 6 6-6 6" />
-            </svg>
-          </div>
-
           <div
             class="item-panel item-panel--offer"
             :class="{ 'item-panel--pending': item.status === 'pending' }"

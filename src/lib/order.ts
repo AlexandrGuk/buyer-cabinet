@@ -62,13 +62,11 @@ export const orderData = rawOrder as Order
 
 export const NBSP = '\u00A0'
 
-/** Демонстрационные даты, привязанные к дате счёта 19.12.2026. */
+/** Подтверждённые учебные даты, привязанные к дате счёта 19.12.2026. */
 export const DEMO_DATES = {
   requestReceived: '18.12.2026',
   matching: '19.12.2026',
   invoice: '19.12.2026',
-  offer: '19.12.2026',
-  completed: '19.12.2026',
 } as const
 
 export const INVOICE_SUPPLIER = 'ООО Учебный поставщик (вымышленная организация)'
@@ -232,14 +230,21 @@ export function getProcessingStages(
       allDone || index < activeIndex ? 'done' : index === activeIndex ? 'current' : 'future'
     const stateLabel =
       state === 'done' ? 'Пройден' : state === 'current' ? 'Текущий этап' : 'Ожидается'
-    const dateKey = id === 'received' ? 'requestReceived' : id
+    const date =
+      state === 'future'
+        ? null
+        : id === 'received'
+          ? DEMO_DATES.requestReceived
+          : id === 'matching'
+            ? DEMO_DATES.matching
+            : null
 
     return {
       id,
       title: STAGE_TITLES[index],
       state,
       stateLabel,
-      date: state === 'future' ? null : DEMO_DATES[dateKey],
+      date,
       detail:
         id === 'matching' && state !== 'future'
           ? `${summary.processedCount} из ${summary.totalCount} позиций.`
@@ -255,7 +260,6 @@ export interface DemoProcessingContent {
   totalLabel: string
   totalValue: string
   totalNote: string
-  itemsRecapNote: string
   invoiceActionText: string
   invoiceCardNote: string
   invoiceDate: string | null
@@ -281,7 +285,6 @@ export function getDemoProcessingContent(
       totalLabel: 'Итог ещё не сформирован',
       totalValue: '—',
       totalNote: 'Итог появится после подбора товаров.',
-      itemsRecapNote: `Позиции 1–${totalCount} ожидают подбора и не входят в итог.`,
       invoiceActionText: 'Счёт появится после подбора товаров.',
       invoiceCardNote: 'Счёт появится после подбора товаров.',
       invoiceDate: null,
@@ -299,7 +302,6 @@ export function getDemoProcessingContent(
       totalLabel: `Итог по ${processedId} подобранным позициям`,
       totalValue: summary.totalFormatted,
       totalNote: `После обработки позиции ${pendingId} итог может измениться.`,
-      itemsRecapNote: `Позиция ${pendingId} не входит в итог. После её обработки итог может измениться.`,
       invoiceActionText: `Счёт на ${processedId} позиций. Позицию ${pendingId} добавим позже.`,
       invoiceCardNote: `Счёт на ${processedId} позиций уже действителен. Позицию ${pendingId} добавим после подбора.`,
       invoiceDate: DEMO_DATES.invoice,
@@ -322,7 +324,6 @@ export function getDemoProcessingContent(
     totalLabel: `Итог по ${processedId} подобранным позициям`,
     totalValue: summary.totalFormatted,
     totalNote: 'Включает учебные данные позиции 10.',
-    itemsRecapNote: 'Все 10 позиций подобраны; позиция 10 и итог — учебные данные.',
     invoiceActionText: `Счёт на ${processedId} позиций. Все позиции подобраны.`,
     invoiceCardNote: `Счёт на ${processedId} позиций сформирован. Позиция 10 и итог — учебные данные.`,
     invoiceDate: DEMO_DATES.invoice,

@@ -58,8 +58,8 @@ describe('App: исходное состояние заявки', () => {
     expect(text).toContain('После обработки позиции 10 итог может измениться.')
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`131${NBSP}786${NBSP}₽`)
 
-    // Компоновка hero: заголовок на всю ширину; ниже слева статусы → лента этапов → итог,
-    // справа только CTA (вровень с верхним краем статус-карточек).
+    // Компоновка hero: заголовок на всю ширину; ниже слева статусы → лента этапов,
+    // справа CTA → итог (верх CTA вровень с верхним краем статус-карточек).
     expect(Array.from(wrapper.get('.order-hero').element.children).map((el) => el.className)).toEqual([
       'order-title',
       'order-hero__main',
@@ -176,6 +176,9 @@ describe('App: исходное состояние заявки', () => {
       'Счёт DEMO-853933',
       'Плательщик',
     ])
+    // Итог показан один раз — в карточке hero; дублирующей сводки под таблицей нет.
+    expect(wrapper.findAll('[data-testid="order-total"]')).toHaveLength(1)
+    expect(wrapper.find('.items-recap').exists()).toBe(false)
 
     // B3: в футере осталась только одна строка.
     expect(cleanText(wrapper.get('.site-footer').text())).toBe(
@@ -309,7 +312,7 @@ describe('App: исходное состояние заявки', () => {
     const wrapper = mountApp()
     const stages = wrapper.findAll('.timeline__item')
 
-    // Лента этапов — в левой колонке hero, между статус-карточками и итогом.
+    // Лента этапов — в левой колонке hero, под статус-карточками.
     const timeline = wrapper.get('.order-hero__main .timeline-card')
     expect(timeline.attributes('class')).toBe('timeline-card')
     expect(timeline.findAll('.timeline__item')).toHaveLength(4)
@@ -463,7 +466,6 @@ describe('App: переключение демо-состояний', () => {
     const itemsBefore = wrapper.get('[data-testid="items-list"]').element.outerHTML
     const timelineBefore = wrapper.get('.timeline-card').element.outerHTML
     const totalBefore = wrapper.get('[data-testid="order-total"]').text()
-    const recapBefore = wrapper.get('[data-testid="items-total"]').element.outerHTML
     const processingBefore = wrapper.findAll('.status-card')[0].element.outerHTML
     const invoiceMetaBefore = wrapper.get('.invoice-card__info').element.outerHTML
     const invoiceCardBefore = wrapper.get('.invoice-card').element.outerHTML
@@ -513,7 +515,6 @@ describe('App: переключение демо-состояний', () => {
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
     expect(wrapper.get('.timeline-card').element.outerHTML).toBe(timelineBefore)
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(totalBefore)
-    expect(wrapper.get('[data-testid="items-total"]').element.outerHTML).toBe(recapBefore)
     expect(wrapper.findAll('.status-card')[0].element.outerHTML).toBe(processingBefore)
     expect(wrapper.get('.invoice-card__info').element.outerHTML).toBe(invoiceMetaBefore)
     expect(wrapper.get('.invoice-card').element.outerHTML).toBe(invoiceCardBefore)
@@ -626,6 +627,8 @@ describe('App: переключение этапов обработки', () => 
     expect(offerStages[1].classes()).toContain('timeline__item--done')
     expect(offerStages[2].classes()).toContain('timeline__item--current')
     expect(offerStages[3].classes()).toContain('timeline__item--future')
+    expect(offerStages[2].find('.timeline__date').exists()).toBe(false)
+    expect(offerStages[3].find('.timeline__date').exists()).toBe(false)
     expect(cleanText(wrapper.get('.timeline-card__next').text())).toBe(
       'Что дальше: проверьте предложение и скачайте счёт PDF; статус оплаты отмечается отдельно.',
     )
@@ -642,6 +645,12 @@ describe('App: переключение этапов обработки', () => 
     expect(completedStages.every((stage) => stage.classes().includes('timeline__item--done'))).toBe(
       true,
     )
+    expect(completedStages.map((stage) => stage.find('.timeline__date').exists())).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ])
     expect(cleanText(wrapper.get('.timeline-card__next').text())).toBe(
       'Что дальше: заявка завершена; счёт PDF доступен для скачивания, статус оплаты отмечается отдельно.',
     )
