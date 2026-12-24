@@ -511,9 +511,10 @@ main:focus {
 }
 
 .total-block {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  padding: 12px 14px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
 }
 
 .total-block__label {

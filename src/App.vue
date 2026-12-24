@@ -114,12 +114,6 @@ const paymentStatusNote = computed(() =>
         </div>
 
         <ProcessingTimeline :stages="stages" :next-note="content.nextNote" />
-
-        <div class="total-block">
-          <p class="total-block__label">{{ content.totalLabel }}</p>
-          <p class="total-block__value" data-testid="order-total">{{ content.totalValue }}</p>
-          <p class="total-block__note">{{ content.totalNote }}</p>
-        </div>
       </div>
 
       <div class="order-hero__side">
@@ -145,6 +139,12 @@ const paymentStatusNote = computed(() =>
             {{ orderData.invoice.filename }}
           </p>
         </aside>
+
+        <div class="total-block">
+          <p class="total-block__label">{{ content.totalLabel }}</p>
+          <p class="total-block__value" data-testid="order-total">{{ content.totalValue }}</p>
+          <p class="total-block__note">{{ content.totalNote }}</p>
+        </div>
       </div>
     </section>
 

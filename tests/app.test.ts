@@ -70,12 +70,13 @@ describe('App: исходное состояние заявки', () => {
     expect(Array.from(heroMain.element.children).map((el) => el.className)).toEqual([
       'status-grid',
       'timeline-card',
-      'total-block',
     ])
     const heroSide = wrapper.get('.order-hero__side')
     expect(Array.from(heroSide.element.children).map((el) => el.className)).toEqual([
       'order-hero__action',
+      'total-block',
     ])
+    expect(heroSide.get('[data-testid="order-total"]').text()).toBe(`131${NBSP}786${NBSP}₽`)
     expect(heroSide.get('.order-hero__action').findAll('a[download]')).toHaveLength(1)
     expect(wrapper.findAll('.order-hero .timeline-card')).toHaveLength(1)
     expect(wrapper.find('[data-testid="payment-block"]').exists()).toBe(false)
