@@ -59,10 +59,15 @@ describe('App: исходное состояние заявки', () => {
     expect(text).toContain('После обработки позиции 10 итог может измениться.')
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(`131${NBSP}786${NBSP}₽`)
 
-    // Компоновка hero: слева заголовок → статусы → лента этапов → итог; справа только CTA.
+    // Компоновка hero: заголовок на всю ширину; ниже слева статусы → лента этапов → итог,
+    // справа только CTA (вровень с верхним краем статус-карточек).
+    expect(Array.from(wrapper.get('.order-hero').element.children).map((el) => el.className)).toEqual([
+      'order-title',
+      'order-hero__main',
+      'order-hero__side',
+    ])
     const heroMain = wrapper.get('.order-hero__main')
     expect(Array.from(heroMain.element.children).map((el) => el.className)).toEqual([
-      'order-title',
       'status-grid',
       'timeline-card',
       'total-block',
@@ -181,6 +186,7 @@ describe('App: исходное состояние заявки', () => {
     expect(paymentStatus).toContain('Не оплачено')
     expect(paymentStatus).toContain(PROTOTYPE_PAYMENT_NOTE)
     expect(paymentStatus).not.toContain('демо')
+    expect(wrapper.get('[data-testid="payment-status"]').classes()).toContain('status-card--unpaid')
   })
 
   it('не содержит кнопки оплаты, платёжных форм и сырых статусов', () => {
@@ -494,6 +500,8 @@ describe('App: переключение демо-состояний', () => {
     expect(paymentStatus).not.toContain('Не оплачено')
     expect(paymentStatus.toLowerCase()).not.toContain('демо')
     expect(wrapper.find('[data-testid="payment-block"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="payment-status"]').classes()).toContain('status-card--paid')
+    expect(wrapper.get('[data-testid="payment-status"]').classes()).not.toContain('status-card--unpaid')
 
     // Единственная кнопка (в hero) меняет заметку на демо-пояснение; карточка счёта не меняется.
     expect(cleanText(wrapper.get('[data-testid="invoice-action-note"]').text())).toBe(
@@ -529,6 +537,8 @@ describe('App: переключение демо-состояний', () => {
       'Учебный счёт.',
     )
     expect(cleanText(wrapper.get('[data-testid="payment-status"]').text())).toContain('Не оплачено')
+    expect(wrapper.get('[data-testid="payment-status"]').classes()).toContain('status-card--unpaid')
+    expect(wrapper.get('[data-testid="payment-status"]').classes()).not.toContain('status-card--paid')
     expect(wrapper.get('[data-testid="order-total"]').text()).toBe(totalBefore)
     expect(wrapper.get('[data-testid="items-list"]').element.outerHTML).toBe(itemsBefore)
     expect(wrapper.get('.timeline-card').element.outerHTML).toBe(timelineBefore)

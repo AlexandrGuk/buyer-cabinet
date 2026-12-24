@@ -79,9 +79,9 @@ const paymentStatusNote = computed(() =>
 
   <main id="main-content" class="container page" tabindex="-1">
     <section class="order-hero" aria-labelledby="order-title">
-      <div class="order-hero__main">
-        <h2 id="order-title" class="order-title">Заявка №{{ orderData.number }}</h2>
+      <h2 id="order-title" class="order-title">Заявка №{{ orderData.number }}</h2>
 
+      <div class="order-hero__main">
         <div class="status-grid">
           <div class="status-card">
             <p class="status-card__label">Обработка заявки</p>
@@ -93,12 +93,16 @@ const paymentStatusNote = computed(() =>
             <p class="status-card__action">{{ content.actionText }}</p>
           </div>
 
-          <div class="status-card" data-testid="payment-status">
+          <div
+            class="status-card status-card--payment"
+            :class="isDemoPaid ? 'status-card--paid' : 'status-card--unpaid'"
+            data-testid="payment-status"
+          >
             <p class="status-card__label">Оплата</p>
             <p class="status-card__value">
               <span
                 class="status-dot"
-                :class="isDemoPaid ? 'status-dot--paid' : 'status-dot--neutral'"
+                :class="isDemoPaid ? 'status-dot--paid' : 'status-dot--unpaid'"
                 aria-hidden="true"
               ></span>
               {{ paymentLabel }}

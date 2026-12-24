@@ -387,7 +387,7 @@ main:focus {
 .order-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 15px 22px;
+  gap: 12px 22px;
   align-items: start;
   padding: 14px 18px;
   background-color: var(--surface);
@@ -396,11 +396,15 @@ main:focus {
   box-shadow: var(--shadow-card);
 }
 
+.order-hero > .order-title {
+  grid-column: 1 / -1;
+}
+
 .order-hero__main {
   min-width: 0;
 }
 
-/* Правая колонка hero: CTA сверху, блок оплаты снизу */
+/* Правая колонка hero: только CTA, выровнена по верхнему краю статус-карточек */
 .order-hero__side {
   display: flex;
   flex-direction: column;
@@ -420,7 +424,6 @@ main:focus {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 12px;
 }
 
 .status-card {
@@ -429,6 +432,27 @@ main:focus {
   background-color: var(--surface-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
+}
+
+/* Карточка оплаты: не оплачено — мягкий оранжевый, оплачено — мягкий зелёный */
+.status-card--unpaid {
+  background-color: var(--warm-bg);
+  border-color: var(--warning-border);
+}
+
+.status-card--unpaid .status-card__label,
+.status-card--unpaid .status-card__detail {
+  color: var(--warm-text);
+}
+
+.status-card--paid {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+}
+
+.status-card--paid .status-card__label,
+.status-card--paid .status-card__detail {
+  color: var(--success-text);
 }
 
 .status-card__label {
@@ -467,8 +491,8 @@ main:focus {
   background-color: var(--success-text);
 }
 
-.status-dot--neutral {
-  background-color: var(--text-muted);
+.status-dot--unpaid {
+  background-color: var(--warning-text);
 }
 
 .status-card__detail {
@@ -746,8 +770,8 @@ main:focus {
   min-width: 0;
   margin-top: 12px;
   padding: 8px 10px 9px;
-  background-color: var(--surface-muted);
-  border: 1px solid var(--accent);
+  background-color: var(--accent-soft);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-control);
 }
 
